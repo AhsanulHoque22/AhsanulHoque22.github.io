@@ -721,8 +721,11 @@ navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => 
   if (!svg) return;
 
   const SERIES = [
-    { hex: '#c9a227', data: [0, 0, 1, 3, 2, 0, 0] },   /* SecondBrain */
-    { hex: '#57c2a8', data: [0, 0, 1, 1, 1, 0, 0] },   /* AhsanulHoque22.github.io */
+    { hex: '#c9a227', data: [5, 5, 5, 5, 5, 5, 0] },   /* react-2026-datathon */
+    { hex: '#57c2a8', data: [2, 2, 2, 2, 2, 1, 0] },   /* Healthcare_WebApp */
+    { hex: '#c084e8', data: [1, 1, 1, 1, 1, 1, 0] },   /* SecondBrain */
+    { hex: '#7dd9f5', data: [1, 1, 1, 1, 1, 0, 0] },   /* AhsanulHoque22 */
+    { hex: '#f59b4e', data: [1, 1, 1, 1, 0, 0, 0] },   /* AhsanulHoque22.github.io */
   ];
   const N = 7;
   const W = 320, PAD_X = 8, TOP = 8, BASE = 112, MAX = 30;
