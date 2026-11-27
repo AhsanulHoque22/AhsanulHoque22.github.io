@@ -228,3 +228,37 @@ html { scroll-padding-top: 96px; }
 
 /* figures never clip their labels (rule N19) */
 .viz-svg { overflow: visible; }
+
+/* ---------- study page progress: a bar, a tick per item, and a Done box on each item (rule N21) ---------- */
+.progress-block { margin: 24px 0 8px; padding: 18px 0; border-top: 2px dotted var(--rule-dot); border-bottom: 2px dotted var(--rule-dot); }
+.progress-block h2 { font-size: var(--step-lead); margin-bottom: 8px; }
+.progress-track { height: 14px; border: 2px solid var(--ink); background: var(--paper); margin: 10px 0 8px; }
+.progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 320ms ease-out; }
+.progress-text { font-size: var(--step-small); color: var(--muted); margin: 0 0 12px; }
+.tick-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 22px; }
+.tick-list li { display: flex; align-items: center; gap: 10px; font-size: var(--step-small); padding: 6px 0; border-bottom: 1px dotted var(--rule-dot); }
+.tick { position: relative; width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; background: var(--paper); transition: background 200ms ease-out; }
+.tick::after { content: ""; position: absolute; left: 5px; top: 0; width: 5px; height: 10px; border-right: 3px solid var(--paper); border-bottom: 3px solid var(--paper); transform: rotate(45deg) scale(0); transition: transform 200ms ease-out; }
+.tick-list li.is-complete .tick { background: var(--accent); border-color: var(--accent); }
+.tick-list li.is-complete .tick::after { transform: rotate(45deg) scale(1); }
+.done-toggle { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: var(--step-small); font-weight: 600; cursor: pointer; }
+.done-toggle input { appearance: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--ink); background: var(--paper); display: grid; place-content: center; cursor: pointer; flex: none; }
+.done-toggle input::after { content: ""; width: 10px; height: 10px; background: var(--accent); opacity: 0; transition: opacity 160ms ease-out; }
+.done-toggle input:checked::after { opacity: 1; }
+.done-toggle input:focus-visible { outline: 3px solid var(--field); outline-offset: 3px; }
+article.is-done { background: var(--paper); }
+@media (prefers-reduced-motion: reduce) { .progress-fill, .tick, .tick::after, .done-toggle input::after { transition: none !important; } }
+
+.index-progress { margin-left: auto; align-self: center; font: inherit; font-weight: 600; font-size: var(--step-small); padding: 8px 14px; background: var(--accent); color: #ffffff; border: 2px solid var(--accent); cursor: pointer; }
+.index-progress:hover, .index-progress:focus-visible { background: var(--field); border-color: var(--field); }
+.index-progress:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* top bar drop-downs (rule N22) */
+.nav-group { position: relative; display: inline-flex; }
+.nav-menu { display: none; position: absolute; top: 100%; left: 0; z-index: 40; list-style: none; margin: 0; padding: 6px 0; min-width: 300px; max-width: 420px; background: var(--paper); border: 2px solid var(--ink); }
+.nav-group:hover .nav-menu, .nav-group:focus-within .nav-menu { display: block; }
+.nav-menu li { margin: 0; }
+.nav-menu a { display: block; padding: 8px 16px; border: 0; background: transparent; font-weight: 400; font-size: var(--step-small); }
+.nav-menu a:hover, .nav-menu a:focus-visible { background: var(--accent-light); color: var(--ink); }
+
+.progress-go { margin: 4px 0 12px; }

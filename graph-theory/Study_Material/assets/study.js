@@ -89,6 +89,7 @@
     var key = viz.getAttribute('data-goto');
     var p = pageFor(key);
     if (!p) return;
+    if (p.s === here) return; // a figure already sits in its own item: no self-link
     var row = document.createElement('p');
     row.className = 'viz-goto';
     var a = document.createElement('a');
@@ -122,4 +123,35 @@
     footer.appendChild(backPlan);
     if (next) footer.appendChild(link(next, 'next'));
   }
+  /* 4. Top bar drop-downs: hovering a top bar button lists the items in that part (rule N22) */
+  function labelOf(article) {
+    var h = article.querySelector('h3');
+    return h ? h.textContent.trim() : article.id;
+  }
+  document.querySelectorAll('nav.index a[href^="#"]').forEach(function (link) {
+    var id = link.getAttribute('href').slice(1);
+    var part = document.getElementById(id);
+    if (!part) return;
+    var items = [];
+    part.querySelectorAll('article[id]').forEach(function (art) {
+      if (!art.closest('.doubts') || part.id === 'doubts') items.push(art);
+    });
+    if (!items.length) return;
+    var group = document.createElement('span');
+    group.className = 'nav-group';
+    link.parentNode.insertBefore(group, link);
+    group.appendChild(link);
+    var menu = document.createElement('ul');
+    menu.className = 'nav-menu';
+    menu.setAttribute('aria-label', link.textContent.trim() + ' items');
+    items.forEach(function (art) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + art.id;
+      a.textContent = labelOf(art);
+      li.appendChild(a);
+      menu.appendChild(li);
+    });
+    group.appendChild(menu);
+  });
 })();

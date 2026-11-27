@@ -768,3 +768,130 @@ window.VIZ_CONFIGS = (function () {
     { show: ['rb', 'gr', 'yy'], hl: ['yy'], hn: {}, text: 'The third pair is Y and Y. Both top and bottom are Y. A loop shows a pair with the same colour.' }
   ] };
 })();
+
+/* ================= Eulerian examples: C3, C5 and K5 (doubt in Section 1) ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+
+  /* walk through a list of vertices, one edge at a time; edges given as [a, b, id] */
+  function walkSteps(order, edges, texts, nodeIds) {
+    var steps = [{ show: [], hl: [], hn: { start: 'start' }, text: texts[0] }];
+    var shown = [];
+    for (var k = 0; k < order.length - 1; k++) {
+      var a = order[k], b = order[k + 1];
+      var found = edges.filter(function (e) {
+        return (e.a === a && e.b === b) || (e.a === b && e.b === a);
+      })[0];
+      shown = shown.concat([found.id]);
+      var hn = {}; hn[order[0]] = 'start'; hn[b] = (k === order.length - 2) ? 'goal' : 'cur';
+      steps.push({ show: shown.slice(), hl: [found.id], hn: hn, text: texts[k + 1] });
+    }
+    return steps;
+  }
+
+  /* C3: triangle */
+  var c3N = [{ id: '1', x: 200, y: 50, label: '1' }, { id: '2', x: 80, y: 220, label: '2' }, { id: '3', x: 320, y: 220, label: '3' }];
+  var c3E = [{ id: 'a', a: '1', b: '2' }, { id: 'b', a: '2', b: '3' }, { id: 'c', a: '3', b: '1' }];
+  C['eul-c3'] = { kind: 'graph', label: 'Triangle C3 is Eulerian', w: 400, h: 270, nodes: c3N, edges: c3E,
+    steps: walkSteps(['1', '2', '3', '1'], c3E, [
+      'Triangle C3. Every vertex has degree 2, which is even. Start at vertex 1.',
+      'Walk along edge 1 to 2.',
+      'Walk along edge 2 to 3.',
+      'Walk along edge 3 to 1. Every edge was used once, and the walk ends at 1. So C3 is Eulerian.'
+    ]) };
+
+  /* C5: five-cycle */
+  var pos5 = [[200, 40], [305, 116], [265, 240], [135, 240], [95, 116]];
+  var c5N = pos5.map(function (p, i) { return { id: String(i + 1), x: p[0], y: p[1], label: String(i + 1) }; });
+  var c5E = [{ id: 'a', a: '1', b: '2' }, { id: 'b', a: '2', b: '3' }, { id: 'c', a: '3', b: '4' }, { id: 'd', a: '4', b: '5' }, { id: 'e', a: '5', b: '1' }];
+  C['eul-c5'] = { kind: 'graph', label: 'Five-cycle C5 is Eulerian', w: 400, h: 290, nodes: c5N, edges: c5E,
+    steps: walkSteps(['1', '2', '3', '4', '5', '1'], c5E, [
+      'Five-cycle C5. Every vertex has degree 2, which is even. Start at vertex 1.',
+      'Walk along edge 1 to 2.',
+      'Walk along edge 2 to 3.',
+      'Walk along edge 3 to 4.',
+      'Walk along edge 4 to 5.',
+      'Walk along edge 5 back to 1. Every edge was used once, and the walk ends at 1. So C5 is Eulerian.'
+    ]) };
+
+  /* K5: complete graph on five vertices, every vertex has degree 4 */
+  var k5N = pos5.map(function (p, i) { return { id: String(i + 1), x: p[0], y: p[1], label: String(i + 1) }; });
+  var pairs = [];
+  for (var i = 1; i <= 5; i++) for (var j = i + 1; j <= 5; j++) pairs.push([String(i), String(j)]);
+  var k5E = pairs.map(function (p) { return { id: p[0] + p[1], a: p[0], b: p[1] }; });
+  var order5 = ['1', '2', '3', '4', '5', '1', '3', '5', '2', '4', '1'];
+  var texts5 = [
+    'K5: five vertices, and every pair of vertices is joined. Each vertex has degree 4, which is even. Start at vertex 1.',
+    'Walk 1 to 2 along the outer cycle.',
+    'Walk 2 to 3 along the outer cycle.',
+    'Walk 3 to 4 along the outer cycle.',
+    'Walk 4 to 5 along the outer cycle.',
+    'Walk 5 to 1, which closes the outer cycle.',
+    'Now use the diagonals. Walk 1 to 3.',
+    'Walk 3 to 5.',
+    'Walk 5 to 2.',
+    'Walk 2 to 4.',
+    'Walk 4 to 1. All 10 edges were used exactly once. The walk ends at 1, so K5 is Eulerian.'
+  ];
+  var steps5 = walkSteps(order5, k5E, texts5);
+  C['eul-k5'] = { kind: 'graph', label: 'Complete graph K5 is Eulerian', w: 400, h: 290, nodes: k5N, edges: k5E, steps: steps5 };
+})();
+
+/* ================= Spanning tree example (doubt in Section 1) ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  var spN = [
+    { id: 'A', x: 60, y: 60, label: 'A' }, { id: 'B', x: 220, y: 60, label: 'B' },
+    { id: 'C', x: 220, y: 200, label: 'C' }, { id: 'D', x: 60, y: 200, label: 'D' },
+    { id: 'E', x: 350, y: 130, label: 'E' }
+  ];
+  var spE = [
+    { id: 'AB', a: 'A', b: 'B' }, { id: 'BC', a: 'B', b: 'C' }, { id: 'CD', a: 'C', b: 'D' },
+    { id: 'DA', a: 'D', b: 'A' }, { id: 'AC', a: 'A', b: 'C' }, { id: 'CE', a: 'C', b: 'E' }
+  ];
+  C.spanning = { kind: 'graph', label: 'Spanning tree example', w: 420, h: 280, nodes: spN, edges: spE, steps: [
+    { show: ['AB', 'BC', 'CD', 'DA', 'AC', 'CE'], hl: ['AB', 'BC', 'AC'], hn: {},
+      text: 'A connected graph with 5 vertices and 6 edges. It has cycles, for example A, B, C, A. Highlighted: the triangle A, B, C.' },
+    { show: ['AB', 'BC', 'CD', 'DA', 'CE'], hl: [], cand: ['AC'], hn: {},
+      text: 'Remove the diagonal AC. The 4-cycle A, B, C, D, A is still there.' },
+    { show: ['AB', 'BC', 'DA', 'CE'], hl: [], cand: ['AC', 'CD'], hn: {},
+      text: 'Remove the edge CD. No cycle is left. The 4 edges AB, BC, DA and CE join all 5 vertices. This is a spanning tree with 5 - 1 = 4 edges.' }
+  ] };
+})();
+
+/* ================= PP 1 notation: what F, W, G and C mean ================= */
+(function () {
+  window.VIZ_CONFIGS['pp1-notation'] = { kind: 'boat', label: 'PP 1 notation', states: [
+    { L: ['F', 'W', 'G', 'C'], R: [], boat: 'L' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'R' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'L' }
+  ], texts: [
+    'Start. The state FWGC | nothing means: F, W, G and C are all on the first bank. The second bank is empty ("nothing").',
+    'Farmer takes the goat across. The state is WC | FG: W and C stay on the first bank, and F and G are on the second bank.',
+    'The farmer rows back alone. The state is WC | FG with the boat on the first bank. A state records who is on each bank, and where the boat is.'
+  ] };
+})();
+
+/* ================= Party of six: the R(3,3) = 6 argument (concept 1.5) ================= */
+(function () {
+  var pN = [
+    { id: 'v', x: 200, y: 50, label: 'v' }, { id: 'z', x: 30, y: 110, label: 'z' }, { id: 'u', x: 370, y: 110, label: 'u' },
+    { id: 'w', x: 70, y: 220, label: 'w' }, { id: 'x', x: 200, y: 250, label: 'x' }, { id: 'y', x: 330, y: 220, label: 'y' }
+  ];
+  var pE = [
+    { id: 'vw', a: 'v', b: 'w' }, { id: 'vx', a: 'v', b: 'x' }, { id: 'vy', a: 'v', b: 'y' },
+    { id: 'vz', a: 'v', b: 'z', dash: true }, { id: 'vu', a: 'v', b: 'u', dash: true },
+    { id: 'wx', a: 'w', b: 'x' }, { id: 'wy', a: 'w', b: 'y' }, { id: 'xy', a: 'x', b: 'y' }
+  ];
+  var base = ['vw', 'vx', 'vy', 'vz', 'vu'];
+  window.VIZ_CONFIGS['party6'] = { kind: 'graph', label: 'Party of six: the triangle argument', w: 400, h: 300, nodes: pN, edges: pE, steps: [
+    { show: base, hl: ['vw', 'vx', 'vy'], hn: { v: 'cur' }, deg: base,
+      text: 'Person v has five pairs. Each pair is solid (know each other) or dotted (strangers). Pigeonhole: at least three pairs share a colour. Here w, x and y are joined to v by solid edges.' },
+    { show: base.concat(['wx', 'wy', 'xy']), hl: [], cand: ['wx', 'wy', 'xy'], hn: { v: 'cur', w: 'start', x: 'start', y: 'start' },
+      text: 'Now look at the three pairs among w, x and y. Each of these pairs is either solid or dotted.' },
+    { show: base.concat(['wx']), hl: ['vw', 'vx', 'wx'], hn: { v: 'cur', w: 'start', x: 'start' },
+      text: 'Case A: suppose w and x know each other (solid). Then v, w and x all know each other. That is a solid triangle.' },
+    { show: base.concat(['wx', 'wy', 'xy']), hl: ['wx', 'wy', 'xy'], hn: { w: 'bad', x: 'bad', y: 'bad' },
+      text: 'Case B: suppose none of the pairs among w, x and y are solid. Then w, x and y are all strangers to each other. That is a dotted triangle.' }
+  ] };
+})();

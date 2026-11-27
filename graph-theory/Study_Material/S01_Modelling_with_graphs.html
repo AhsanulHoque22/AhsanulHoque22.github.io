@@ -207,6 +207,7 @@
 
     <article class="concept" id="c12">
       <h3>1.2 The state graph: a puzzle as a path problem</h3>
+      <div class="statement"><p><strong>Problem.</strong> A puzzle has states and legal moves. For example, PP 1 (the wolf, goat and cabbage puzzle) has a state for each arrangement of the farmer and the three items on the two banks. A move is one boat trip.</p><p><strong>Question.</strong> How can we model the puzzle so that a solution is a shortest path in a graph?</p></div>
       <details class="background"><summary>Background: states and legal moves</summary><div><p>A <b>state</b> is a snapshot of a puzzle at one moment. In PP 1, a state says who stands on which river bank.</p><p>A <b>move</b> changes one state into another state. A move is <b>legal</b> only if the new state is safe.</p><ul class="points"><li>You start at the first state.</li><li>You make legal moves.</li><li>You want to reach the goal state.</li></ul><ul class="points"><li>In a graph, each state is a vertex.</li><li>Each legal move is an edge.</li><li>A list of moves is a <b>walk</b>.</li><li>A walk with no repeated state is a <b>path</b>.</li><li>The path with the fewest moves is a <b>shortest path</b>.</li></ul></div></details>
       <ol class="steps">
         <li>Each state of the puzzle is a vertex.</li>
@@ -244,7 +245,47 @@
 
     <article class="concept" id="c15">
       <h3>1.5 Puzzles that use graph pictures</h3>
-      <details class="background"><summary>Background: pigeonhole and opposite faces</summary><div><p><b>Pigeonhole principle.</b> If you put more objects into boxes than there are boxes, one box gets at least two objects.</p><ul class="points"><li>In the party problem, one person has five pairs.</li><li>There are only two colours.</li><li>So at least three of those pairs have the same colour.</li></ul><p><b>Opposite faces of a cube</b> are the two faces that do not share an edge. Each cube has three pairs of opposite faces.</p><ul class="points"><li><b>Eight circles.</b> Draw each circle as a vertex.</li><li>Join two circles with an edge when they touch.</li></ul></div></details>
+      <div class="statement"><p><strong>Problem.</strong> Three classic puzzles can be hard to solve by trial and error: the eight circles, the party of six, and the four cubes.</p><p><strong>Question.</strong> How does a graph picture make each puzzle easier to reason about?</p></div>
+      <details class="background"><summary>Background: pigeonhole and opposite faces</summary><div><p><b>Pigeonhole principle.</b> If you put more objects into boxes than there are boxes, one box gets at least two objects.</p><h4 class="sub-h">Principles</h4>
+      <ul class="points">
+        <li><strong>Pigeonhole principle.</strong> If more objects go into boxes than there are boxes, one box gets at least two objects. Put n + 1 objects into n boxes and some box holds two. Example: five pairs of people, coloured with two colours, must have three pairs of one colour.</li>
+        <li><strong>Model with a graph.</strong> Draw one vertex for each thing. Draw an edge for each relation between two things. Colour the edges if there are two kinds of relation.</li>
+        <li><strong>Count the edges at a vertex.</strong> In a graph with n vertices, a vertex can have at most n - 1 edges. Counting them tells you how many pairs a vertex is part of.</li>
+        <li><strong>Place the most constrained items first.</strong> Put the items with the fewest choices in the places that are hardest to fill. This keeps the search small.</li>
+        <li><strong>Opposite faces.</strong> A cube has three pairs of opposite faces. Each pair is two faces that do not share an edge.</li>
+      </ul>
+
+      <h4 class="sub-h">Problem 1: the eight circles</h4>
+      <ul class="points">
+        <li><strong>Problem.</strong> Place the letters A to H in eight circles. Two circles are joined when they touch. No letter may touch its neighbour in the alphabet.</li>
+        <li><strong>Why brute force is too slow.</strong> There are 8! = 40,320 ways to place eight letters. Checking them all by hand is not practical.</li>
+        <li><strong>Principle.</strong> A and H each have only one forbidden letter, so they are the easiest to place. The middle circles touch six others, so they are the hardest to fill.</li>
+        <li><strong>Method.</strong> Put A and H in the middle circles. This forces B and G into the outer circles. Then C, F and the rest fall into place.</li>
+        <li><strong>Result.</strong> A computer check finds four placements. Exercise 1.47 shows one of them, step by step, in the figure above.</li>
+      </ul>
+
+      <h4 class="sub-h">Problem 2: the party of six</h4>
+      <ul class="points">
+        <li><strong>Problem.</strong> At any party of six people, show that there are three people who all know each other, or three people who are all strangers.</li>
+        <li><strong>Model.</strong> Each person is a vertex. Draw a solid edge if two people know each other, and a dotted edge if they do not.</li>
+        <li><strong>Step 1: pigeonhole.</strong> Each person has five pairs. Only two colours are used. So one person has at least three solid edges, or at least three dotted edges.</li>
+        <li><strong>Step 2: suppose three solid edges.</strong> Let v be that person, and let w, x and y be the three people joined to v by solid edges.</li>
+        <li><strong>Step 3: look at w, x and y.</strong> If any two of them know each other, they form a solid triangle with v.</li>
+        <li><strong>Step 4: otherwise.</strong> If none of the three pairs know each other, then w, x and y are all strangers. That is a dotted triangle.</li>
+        <li><strong>Result.</strong> In either case there is a triangle of one kind. So the claim holds, and six people is enough. This is the number R(3,3) = 6.</li>
+        <li><strong>Five people is not enough.</strong> Exercise 1.48 gives a gathering of five people with no triangle of either kind.</li>
+      </ul>
+      <div class="viz" data-viz="party6" data-goto="c15"></div>
+
+      <h4 class="sub-h">Problem 3: the four cubes</h4>
+      <ul class="points">
+        <li><strong>Problem.</strong> Stack four cubes so that all four colours appear on each side of the stack.</li>
+        <li><strong>Model.</strong> Each cube becomes a graph on the colours R, B, G and Y. Join two colours when they are on opposite faces of that cube.</li>
+        <li><strong>Principle.</strong> A stack works when two subgraphs H1 and H2 exist. Each subgraph uses one edge from each cube. The two subgraphs share no edge. Each colour has degree 2 in each subgraph.</li>
+        <li><strong>Method.</strong> Build H1 from the front and back pairs, and H2 from the left and right pairs. Check the degrees.</li>
+        <li><strong>Result.</strong> Exercise 1.49 finds a stacking that works. Exercise 1.50 shows that another set of cubes has no stacking.</li>
+      </ul>
+<p><b>Opposite faces of a cube</b> are the two faces that do not share an edge. Each cube has three pairs of opposite faces.</p><ul class="points"><li><b>Eight circles.</b> Draw each circle as a vertex.</li><li>Join two circles with an edge when they touch.</li></ul></div></details>
       <ul class="points">
         <li><strong>The eight circles.</strong> Two touching circles must not hold letters that are next to each other in the alphabet. Trying all placements is too slow:</p><div class="math">$$8! = 40{,}320$$</div><p>This is too many to check by hand. Place A and H first. Each of them has only one forbidden letter. Put them in the middle circles, which have six neighbours each. See Exercise 1.47.</li>
         <li><strong>The party of six.</strong> Colour each pair of people. Use a solid line if they know each other. Use a dotted line if they do not. Each person has five pairs, so at least three of them share a colour. Those three people form a solid triangle or a dotted triangle. This gives:</p><div class="math">$$R(3,3)=6$$</div><p> See Exercise 1.48 for five people.</li>
@@ -326,10 +367,37 @@
 
     <article class="item" id="pp1">
       <div class="item-head"><h3>PP 1: Wolf, goat and cabbage</h3><span class="ref">Outline p. 2</span></div>
-      <div class="statement"><p>A farmer must carry a wolf, a goat and a cabbage across a river. The boat holds the farmer and at most one item.</p><p>When the farmer is not on a bank, the wolf eats the goat. The goat eats the cabbage.</p><ul class="points"><li>(a) Find the allowable states.</li><li>(b) Draw the state graph.</li><li>(c) Explain why a path solves the puzzle.</li><li>(d) Find two solutions with seven crossings.</li><li>(e) The farmer pays one dollar for each crossing with an animal. Which solution has the least toll?</li></ul></div>
+      <div class="statement">
+        <p><strong>Problem.</strong> A farmer must carry a wolf, a goat and a cabbage across a river.</p>
+        <ul class="points">
+          <li>The boat holds the farmer and at most one of the three items.</li>
+          <li>The farmer may cross as often as he likes.</li>
+          <li>Whenever the farmer is on the other shore, the wolf will eat the goat, and the goat will eat the cabbage.</li>
+        </ul>
+        <p><strong>How to describe a state.</strong> List what is on the first shore. For example, FG | WC means the farmer and the goat are on the first shore, and the wolf and the cabbage are on the other shore. Nothing means the shore is empty. The start is FWGC | nothing, with everything on the first shore.</p>
+        <p><strong>Question.</strong></p>
+        <ul class="points">
+          <li>(a) Find all the allowable states. A state is allowable when neither the wolf and goat, nor the goat and cabbage, are left on a shore without the farmer.</li>
+          <li>(b) Construct the graph whose vertices are the allowable states. Two states are joined if one boat trip leads from one to the other.</li>
+          <li>(c) Explain why a path from FWGC | nothing to nothing | FWGC solves the puzzle.</li>
+          <li>(d) Find two different solutions, each using seven crossings.</li>
+          <li>(e) The farmer must pay a toll of one dollar whenever he crosses with an animal. Which solution should he use to pay the least toll?</li>
+        </ul>
+      </div>
 
+      <h4 class="sub-h">Notation for PP 1</h4>
+      <ul class="points">
+        <li><strong>F</strong> is the farmer.</li>
+        <li><strong>W</strong> is the wolf.</li>
+        <li><strong>G</strong> is the goat.</li>
+        <li><strong>C</strong> is the cabbage.</li>
+        <li>A state such as <strong>FWG | C</strong> means: F, W and G are on the first bank, and C is on the second bank.</li>
+        <li><strong>nothing</strong> means that bank is empty. The start is <strong>FWGC | nothing</strong>, and the goal is <strong>nothing | FWGC</strong>.</li>
+      </ul>
+      <p class="example-intro">Example: the start state and two crossings. Press Next step.</p>
+      <div class="viz" data-viz="pp1-notation" data-goto="pp1"></div>
       <h4 class="sub-h">(a) The allowable states</h4>
-      <p>A state lists what is on the first bank. F stands for the farmer.</p>
+      <p>A state lists what is on the first bank. F stands for the farmer. Read each row as "first bank | second bank".</p>
       <p>A bank without the farmer must not hold the wolf with the goat. It must not hold the goat with the cabbage.</p>
       <ul class="points"><li>Five groups can stay alone on a bank without the farmer: nothing, W, G, C, or WC.</li><li>Each group pairs with one farmer state.</li><li>That gives ten allowable states.</li></ul>
       <table class="grid">
@@ -366,7 +434,7 @@
 
     <article class="item" id="pp2">
       <div class="item-head"><h3>PP 2: Jealous husbands</h3><span class="ref">Outline p. 2</span></div>
-      <div class="statement"><p>Two married couples cross a river. The boat holds one or two people.</p><ul class="points"><li>Each husband is jealous.</li><li>He will not leave his wife with the other husband.</li><li>This applies on either bank and in the boat, unless he is there too.</li></ul><p>Use a graph model to get all four people across.</p></div>
+      <div class="statement"><p><strong>Problem.</strong> Two married couples cross a river in a boat that holds one or two people. Each husband is jealous. He will not leave his wife with the other husband, on either bank or in the boat, unless he is there too.</p><p><strong>Question.</strong> Use a graph model to get all four people across.</p></div>
       <p>Press Next step to see each crossing. The rule is checked at every step.</p>
       <div class="viz" data-viz="pp2" data-goto="pp2"></div>
       <p><strong>Why five is the least.</strong> A search over all states finds no shorter route.</p>
@@ -374,7 +442,7 @@
 
     <article class="item" id="pp3">
       <div class="item-head"><h3>PP 3: Three jealous wives</h3><span class="ref">Outline p. 2</span></div>
-      <div class="statement"><p>Three married couples reach a river bank. The boat holds at most two people.</p><ul class="points"><li>Each wife is jealous.</li><li>She will not let her husband be with another woman.</li><li>This applies on either bank and in the boat, unless she is there too.</li></ul><ul class="points"><li>(a) Set up a graph model. Explain why a state must record the boat's bank.</li><li>(b) Find a way for all six to cross.</li><li>(c) Show your solution is the shortest.</li></ul></div>
+      <div class="statement"><p><strong>Problem.</strong> Three married couples reach a river bank. The boat holds at most two people. Each wife is jealous. She will not let her husband be with another woman, on either bank or in the boat, unless she is there too.</p><p><strong>Question.</strong></p><ul class="points"><li>(a) Set up a graph model. Explain why a state must record the boat's bank.</li><li>(b) Find a way for all six to cross.</li><li>(c) Show that your solution is the shortest, and say what the least number is.</li></ul></div>
 
       <h4 class="sub-h">(a) The model</h4>
       <p>A state lists who is on the first bank. It also says which bank the boat is on.</p>
@@ -391,7 +459,7 @@
 
     <article class="item" id="pp4">
       <div class="item-head"><h3>PP 4: Water jugs</h3><span class="ref">Outline p. 2</span></div>
-      <div class="statement"><ul class="points"><li>You have a 3-gallon jug and a 5-gallon jug.</li><li>You may fill a jug.</li><li>You may empty a jug.</li><li>You may pour from one jug into the other.</li><li>Pouring stops when the first jug is empty or the second jug is full.</li></ul><p>Use a path in a directed graph to get exactly one gallon.</p></div>
+      <div class="statement"><p><strong>Problem.</strong> You have a 3-gallon jug and a 5-gallon jug. You may fill a jug, empty a jug, or pour from one jug into the other. Pouring stops when the first jug is empty or the second jug is full.</p><p><strong>Question.</strong> Use a path in a directed graph to get exactly one gallon.</p></div>
       <ul class="points"><li>Each state is written as (a, b).</li><li>Here a is the gallons in the 3-gallon jug, and b is the gallons in the 5-gallon jug.</li><li>Each allowed action is an arc to a new state.</li><li>Pouring cannot be undone in one step, so the graph is directed.</li></ul>
       <p>Press Next step to follow the path.</p>
       <div class="viz" data-viz="pp4" data-goto="pp4"></div>
@@ -414,6 +482,12 @@
         <li><strong>Non-example.</strong> K4 is not Eulerian, because every vertex has degree 3, which is odd.</li>
       </ul>
       <p>The bowtie is only the example used in the Section 1 figure.</p>
+      <p class="example-intro">Example 1: the triangle C3. Every vertex has degree 2.</p>
+      <div class="viz" data-viz="eul-c3"></div>
+      <p class="example-intro">Example 2: the 5-cycle C5. Every vertex has degree 2.</p>
+      <div class="viz" data-viz="eul-c5"></div>
+      <p class="example-intro">Example 3: the complete graph K5. Every vertex has degree 4.</p>
+      <div class="viz" data-viz="eul-k5"></div>
     </article>
 
     <article class="entry" id="doubt-tree-five-edges">
@@ -423,6 +497,10 @@
       <ul class="points">
         <li><strong>Tree.</strong> A tree is a connected graph with no cycle.</li>
         <li><strong>Spanning tree.</strong> A connected graph on n vertices always contains a connected part with no cycle that uses all n vertices. It has n - 1 edges. This is called a spanning tree.</li>
+      </ul>
+      <p class="example-intro">Example: a spanning tree. Press Next step to remove the extra edges.</p>
+      <div class="viz" data-viz="spanning"></div>
+      <ul class="points">
         <li><strong>Count.</strong> Here n = 6, so a spanning tree has:</li>
       </ul>
       <div class="math">$$n-1 = 6-1 = 5$$</div>
@@ -432,6 +510,8 @@
         <li><strong>Result.</strong> The graph is connected and has no cycle, so it is a tree.</li>
         <li><strong>Check with Fig 0.14.</strong> Its degrees add up to 10, which is 2 times 5 edges.</li>
       </ul>
+      <p class="example-intro">Example: Fig 0.14 is a connected graph with 6 vertices and 5 edges.</p>
+      <div class="viz" data-viz="ex01ii"></div>
     </article>
   </section>
 
@@ -444,6 +524,7 @@
 </main>
 
 <script src="assets/study.js"></script>
+<script src="assets/progress.js"></script>
 <script src="assets/viz-configs.js"></script>
 <script src="assets/viz.js"></script>
 </body>

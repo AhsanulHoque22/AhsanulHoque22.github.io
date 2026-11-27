@@ -126,7 +126,7 @@
     var rChips = node('div', { class: 'chips' }, right);
 
     function chip(parent, name) {
-      var c = node('span', { class: 'chip ' + (name[0] === 'H' ? 'husband' : (name[0] === 'W' ? 'wife' : 'item')) }, parent, name);
+      var c = node('span', { class: 'chip ' + (name.length > 1 && name[0] === 'H' ? 'husband' : (name.length > 1 && name[0] === 'W' ? 'wife' : 'item')) }, parent, name);
       return c;
     }
     function fill(parent, list) {

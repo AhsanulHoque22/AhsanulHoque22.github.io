@@ -234,6 +234,19 @@
     html { scroll-behavior: auto; }
     * { transition: none !important; animation: none !important; }
   }
+
+  /* progress bar and section ticks */
+  .progress-block { margin-top: clamp(40px, 6vw, 72px); }
+  .progress-track { height: 16px; border: 2px solid var(--ink); background: var(--paper); margin: 16px 0 10px; }
+  .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 320ms ease-out; }
+  .progress-text { font-size: var(--step-small); color: var(--muted); margin: 0 0 18px; }
+  .tick-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 22px; }
+  .tick-list li { display: flex; align-items: center; gap: 12px; font-size: var(--step-small); padding: 8px 0; border-bottom: 1px dotted var(--rule-dot); }
+  .tick { position: relative; width: 22px; height: 22px; border: 2px solid var(--ink); flex: none; background: var(--paper); transition: background 200ms ease-out; }
+  .tick::after { content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 11px; border-right: 3px solid var(--paper); border-bottom: 3px solid var(--paper); transform: rotate(45deg) scale(0); transition: transform 200ms ease-out; }
+  .tick-list li.is-complete .tick { background: var(--accent); border-color: var(--accent); }
+  .tick-list li.is-complete .tick::after { transform: rotate(45deg) scale(1); }
+  @media (prefers-reduced-motion: reduce) { .progress-fill, .tick, .tick::after { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -249,6 +262,30 @@
       <div role="listitem"><strong>3 of 4</strong><span>questions from each 2018 section</span></div>
     </div>
   </header>
+
+  <section class="progress-block" aria-labelledby="prog-h">
+    <h2 id="prog-h">Your progress</h2>
+    <div class="progress-track" role="progressbar" aria-label="Sections complete" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <p class="progress-text"><span id="progress-percent">0</span>% of the study material is done. <span id="progress-count">0</span> of 14 sections complete.</p>
+    <ol class="tick-list" id="tick-list">
+        <li data-sec="1"><span class="tick" aria-hidden="true"></span><span>Section 1: Modelling with graphs</span></li>
+        <li data-sec="2"><span class="tick" aria-hidden="true"></span><span>Section 2: Degrees, paths and distance</span></li>
+        <li data-sec="3"><span class="tick" aria-hidden="true"></span><span>Section 3: Bipartite graphs</span></li>
+        <li data-sec="4"><span class="tick" aria-hidden="true"></span><span>Section 4: Graphs and matrices</span></li>
+        <li data-sec="5"><span class="tick" aria-hidden="true"></span><span>Section 5: Directed graphs and tournaments</span></li>
+        <li data-sec="6"><span class="tick" aria-hidden="true"></span><span>Section 6: Scheduling: paths in directed networks</span></li>
+        <li data-sec="7"><span class="tick" aria-hidden="true"></span><span>Section 7: Trees</span></li>
+        <li data-sec="8"><span class="tick" aria-hidden="true"></span><span>Section 8: Rooted trees and decision trees</span></li>
+        <li data-sec="9"><span class="tick" aria-hidden="true"></span><span>Section 9: Eulerian and Hamiltonian graphs</span></li>
+        <li data-sec="10"><span class="tick" aria-hidden="true"></span><span>Section 10: Planar graphs</span></li>
+        <li data-sec="11"><span class="tick" aria-hidden="true"></span><span>Section 11: Colouring</span></li>
+        <li data-sec="12"><span class="tick" aria-hidden="true"></span><span>Section 12: Connectivity, matchings and flows</span></li>
+        <li data-sec="13"><span class="tick" aria-hidden="true"></span><span>Section 13: Spectral graph theory</span></li>
+        <li data-sec="14"><span class="tick" aria-hidden="true"></span><span>Section 14: Random graphs and networks</span></li>
+    </ol>
+  </section>
 
   <section class="block" aria-labelledby="key-h">
     <h2 id="key-h">What the letters mean</h2>
@@ -606,6 +643,39 @@
         try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable: ticks last for this visit only */ }
       });
     });
+  })();
+</script>
+<script>
+  // Progress comes from the study material pages, not from the ticks in the plan.
+  // Each section page saves { done, total } under gt-study-summary-<n>.
+  (function () {
+    var TOTAL = 14;
+    function read(n) {
+      try {
+        var v = JSON.parse(localStorage.getItem('gt-study-summary-' + n) || 'null');
+        if (v && v.total > 0) return v;
+      } catch (e) { /* ignore */ }
+      return { done: 0, total: 0 };
+    }
+    function update() {
+      var fracSum = 0, complete = 0;
+      for (var n = 1; n <= TOTAL; n++) {
+        var v = read(n);
+        var frac = v.total ? v.done / v.total : 0;
+        fracSum += frac;
+        var full = !!(v.total && v.done === v.total);
+        if (full) complete++;
+        var li = document.querySelector('#tick-list li[data-sec="' + n + '"]');
+        if (li) li.classList.toggle('is-complete', full);
+      }
+      var percent = Math.round(fracSum / TOTAL * 100);
+      document.getElementById('progress-fill').style.width = percent + '%';
+      document.getElementById('progress-percent').textContent = percent;
+      document.getElementById('progress-count').textContent = complete;
+      document.querySelector('.progress-track').setAttribute('aria-valuenow', percent);
+    }
+    window.addEventListener('storage', update);
+    update();
   })();
 </script>
 </body>
