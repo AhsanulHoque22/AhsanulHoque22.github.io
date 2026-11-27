@@ -158,19 +158,16 @@
   .unit dd ul { margin: 0; padding-left: 1.1em; }
   .unit dd li { margin-bottom: 4px; }
 
-  .done-row {
     margin-top: 22px;
     padding-top: 16px;
     border-top: 2px dotted var(--rule-dot);
   }
-  .done-row label {
     display: inline-flex;
     align-items: center;
     gap: 12px;
     cursor: pointer;
     font-weight: 500;
   }
-  .done-row input[type="checkbox"] {
     appearance: none;
     width: 22px;
     height: 22px;
@@ -182,7 +179,6 @@
     cursor: pointer;
     flex: none;
   }
-  .done-row input[type="checkbox"]::after {
     content: "";
     width: 10px;
     height: 10px;
@@ -191,7 +187,6 @@
     transform: scale(0.96);
     transition: opacity 160ms ease-out;
   }
-  .done-row input[type="checkbox"]:checked::after { opacity: 1; }
   .unit.is-done { background: var(--paper); }
   .unit.is-done h3 { color: var(--muted); }
 
@@ -235,21 +230,36 @@
     * { transition: none !important; animation: none !important; }
   }
 
-  /* progress bar and section ticks */
+  /* progress bar and section cards */
   .progress-block { margin-top: clamp(40px, 6vw, 72px); }
   .progress-track { height: 16px; border: 2px solid var(--ink); background: var(--paper); margin: 16px 0 10px; }
   .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 320ms ease-out; }
   .progress-text { font-size: var(--step-small); color: var(--muted); margin: 0 0 18px; }
-  .tick-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 22px; }
-  .tick-list li { display: flex; align-items: center; gap: 12px; font-size: var(--step-small); padding: 8px 0; border-bottom: 1px dotted var(--rule-dot); }
-  .tick { position: relative; width: 22px; height: 22px; border: 2px solid var(--ink); flex: none; background: var(--paper); transition: background 200ms ease-out; }
-  .tick::after { content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 11px; border-right: 3px solid var(--paper); border-bottom: 3px solid var(--paper); transform: rotate(45deg) scale(0); transition: transform 200ms ease-out; }
-  .tick-list li.is-complete .tick { background: var(--accent); border-color: var(--accent); }
-  .tick-list li.is-complete .tick::after { transform: rotate(45deg) scale(1); }
-  @media (prefers-reduced-motion: reduce) { .progress-fill, .tick, .tick::after { transition: none !important; } }
+
+  .section-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 2px solid var(--ink); background: var(--paper); }
+  .section-card .card-pct { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .section-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .section-cards li { list-style: none; }
+
+/* plan top bar (rule N30) */
+.plan-topbar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--bg); padding: 14px var(--margin); }
+.plan-topbar .back-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: var(--step-small); padding: 12px 20px; text-decoration: none; border: 2px solid var(--ink); }
+.plan-topbar .back-btn:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.plan-topbar .back-btn:focus-visible { outline: 3px solid var(--field); outline-offset: 3px; }
+.plan-topbar .crumb { color: var(--muted); font-size: var(--step-small); }
+
+  .section-card { transition: background 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out; }
+  .section-card.is-complete { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  @media (prefers-reduced-motion: reduce) { .section-card { transition: none; } }
 </style>
 </head>
 <body>
+<nav class="plan-topbar" aria-label="Plan navigation">
+  <a class="back-btn" href="Study_Material/index.html">Study material</a>
+  <span class="crumb">Graph theory exam plan</span>
+</nav>
+
 <main class="sheet">
 
   <header class="masthead">
@@ -268,22 +278,26 @@
     <div class="progress-track" role="progressbar" aria-label="Sections complete" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0">
       <div class="progress-fill" id="progress-fill"></div>
     </div>
-    <p class="progress-text"><span id="progress-percent">0</span>% of the study material is done. <span id="progress-count">0</span> of 14 sections complete.</p>
-    <ol class="tick-list" id="tick-list">
-        <li data-sec="1"><span class="tick" aria-hidden="true"></span><span>Section 1: Modelling with graphs</span></li>
-        <li data-sec="2"><span class="tick" aria-hidden="true"></span><span>Section 2: Degrees, paths and distance</span></li>
-        <li data-sec="3"><span class="tick" aria-hidden="true"></span><span>Section 3: Bipartite graphs</span></li>
-        <li data-sec="4"><span class="tick" aria-hidden="true"></span><span>Section 4: Graphs and matrices</span></li>
-        <li data-sec="5"><span class="tick" aria-hidden="true"></span><span>Section 5: Directed graphs and tournaments</span></li>
-        <li data-sec="6"><span class="tick" aria-hidden="true"></span><span>Section 6: Scheduling: paths in directed networks</span></li>
-        <li data-sec="7"><span class="tick" aria-hidden="true"></span><span>Section 7: Trees</span></li>
-        <li data-sec="8"><span class="tick" aria-hidden="true"></span><span>Section 8: Rooted trees and decision trees</span></li>
-        <li data-sec="9"><span class="tick" aria-hidden="true"></span><span>Section 9: Eulerian and Hamiltonian graphs</span></li>
-        <li data-sec="10"><span class="tick" aria-hidden="true"></span><span>Section 10: Planar graphs</span></li>
-        <li data-sec="11"><span class="tick" aria-hidden="true"></span><span>Section 11: Colouring</span></li>
-        <li data-sec="12"><span class="tick" aria-hidden="true"></span><span>Section 12: Connectivity, matchings and flows</span></li>
-        <li data-sec="13"><span class="tick" aria-hidden="true"></span><span>Section 13: Spectral graph theory</span></li>
-        <li data-sec="14"><span class="tick" aria-hidden="true"></span><span>Section 14: Random graphs and networks</span></li>
+    <p class="progress-text"><span id="progress-percent">0</span>% of the study material is done.</p>
+    <ol class="tick-list section-cards" id="tick-list">
+        
+        <li class="section-card" data-sec="1"><span class="card-title">Section 1: Modelling with graphs</span><span class="card-pct"><span class="pct-value" data-pct="1">0</span>%</span></li>
+    
+        <li class="section-card" data-sec="1c0"><span class="card-title">Wilson Chapter 0 exercises</span><span class="card-pct"><span class="pct-value" data-pct="1c0">0</span>%</span></li>
+        <li class="section-card" data-sec="1c"><span class="card-title">Wilson Chapter 1 exercises</span><span class="card-pct"><span class="pct-value" data-pct="1c">0</span>%</span></li>
+        <li class="section-card" data-sec="2"><span class="card-title">Section 2: Degrees, paths and distance</span><span class="card-pct"><span class="pct-value" data-pct="2">0</span>%</span></li>
+        <li class="section-card" data-sec="3"><span class="card-title">Section 3: Bipartite graphs</span><span class="card-pct"><span class="pct-value" data-pct="3">0</span>%</span></li>
+        <li class="section-card" data-sec="4"><span class="card-title">Section 4: Graphs and matrices</span><span class="card-pct"><span class="pct-value" data-pct="4">0</span>%</span></li>
+        <li class="section-card" data-sec="5"><span class="card-title">Section 5: Directed graphs and tournaments</span><span class="card-pct"><span class="pct-value" data-pct="5">0</span>%</span></li>
+        <li class="section-card" data-sec="6"><span class="card-title">Section 6: Scheduling: paths in directed networks</span><span class="card-pct"><span class="pct-value" data-pct="6">0</span>%</span></li>
+        <li class="section-card" data-sec="7"><span class="card-title">Section 7: Trees</span><span class="card-pct"><span class="pct-value" data-pct="7">0</span>%</span></li>
+        <li class="section-card" data-sec="8"><span class="card-title">Section 8: Rooted trees and decision trees</span><span class="card-pct"><span class="pct-value" data-pct="8">0</span>%</span></li>
+        <li class="section-card" data-sec="9"><span class="card-title">Section 9: Eulerian and Hamiltonian graphs</span><span class="card-pct"><span class="pct-value" data-pct="9">0</span>%</span></li>
+        <li class="section-card" data-sec="10"><span class="card-title">Section 10: Planar graphs</span><span class="card-pct"><span class="pct-value" data-pct="10">0</span>%</span></li>
+        <li class="section-card" data-sec="11"><span class="card-title">Section 11: Colouring</span><span class="card-pct"><span class="pct-value" data-pct="11">0</span>%</span></li>
+        <li class="section-card" data-sec="12"><span class="card-title">Section 12: Connectivity, matchings and flows</span><span class="card-pct"><span class="pct-value" data-pct="12">0</span>%</span></li>
+        <li class="section-card" data-sec="13"><span class="card-title">Section 13: Spectral graph theory</span><span class="card-pct"><span class="pct-value" data-pct="13">0</span>%</span></li>
+        <li class="section-card" data-sec="14"><span class="card-title">Section 14: Random graphs and networks</span><span class="card-pct"><span class="pct-value" data-pct="14">0</span>%</span></li>
     </ol>
   </section>
 
@@ -313,7 +327,7 @@
   <section class="block" aria-labelledby="overview-h">
     <h2 id="overview-h">Overview</h2>
     <ol class="overview">
-      <li><span class="day-label">Day 1</span><span class="detail"><b>Sections 1, 2 (part A)</b>. Outline problems 1 to 10. Modelling, degrees, the handshake lemma.</span></li>
+      <li><span class="day-label">Day 1</span><span class="detail"><b>Wilson Chapter 0 and Chapter 1 exercises, Sections 1, 2 (part A)</b>. Outline problems 1 to 10. Modelling, degrees, the handshake lemma.</span></li>
       <li><span class="day-label">Day 2</span><span class="detail"><b>Sections 2 (part B), 3</b>. Outline problems 11 to 21. Distance, diameter, bipartite graphs.</span></li>
       <li><span class="day-label">Day 3</span><span class="detail"><b>Sections 4, 5, 6</b>. Outline problems 22 to 34. Matrices, digraphs, shortest and critical paths.</span></li>
       <li><span class="day-label">Day 4</span><span class="detail"><b>Sections 7, 8</b>. Outline problems 35 to 48. Trees, rooted trees, weighing and decision trees.</span></li>
@@ -331,6 +345,7 @@
       <h2 id="d1">Day 1: foundations</h2>
       <p class="focus">Graph basics, degrees, the handshake lemma.</p>
     </div>
+    <p><a class="study-btn" href="Study_Material/Chapter0_Exercises.html">Wilson Chapter 0 exercises <span aria-hidden="true">→</span></a> <a class="study-btn" href="Study_Material/Chapter1_Exercises.html">Wilson Chapter 1 exercises <span aria-hidden="true">→</span></a></p>
 
     <article class="unit" data-unit="s1">
       <div class="unit-head"><h3>Section 1: Modelling with graphs</h3><span class="count">PP 1 to 4</span><a class="study-btn" href="Study_Material/S01_Modelling_with_graphs.html">Open study material <span aria-hidden="true">→</span></a></div>
@@ -340,7 +355,6 @@
         <div><dt>Outline and notes</dt><dd>PP 1 to 4. For PP 1, draw the allowable state graph and find both 7-crossing solutions. PP 4 is a directed state graph (water jugs).</dd></div>
         <div><dt>Done when</dt><dd>You can draw the PP 1 state graph and explain why a path solves the puzzle.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s1"> Section 1 done</label></div>
     </article>
 
     <article class="unit" data-unit="s2a">
@@ -351,7 +365,6 @@
         <div><dt>Outline and notes</dt><dd>PP 5 (density), 6 (12 edges, six vertices of degree 3), 7 (order 9, degrees 5 or 6), 8 (same-degree pigeonhole), 9 (n vertices, n edges), 10 (paths of length 2 and the degree sum).</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 8(a) and PP 10(b) without hints.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s2a"> Section 2 part A done</label></div>
     </article>
   </section>
 
@@ -370,7 +383,6 @@
         <div><dt>Outline and notes</dt><dd>PP 11 (edge bound forces connectivity), 12 (triangle in a graph or its complement), 13 (long paths), 14 (two longest paths share a vertex, stretch), 15 (diameter at most 2), 16 (diameter of the complement, stretch). NX section 5 (distances): run the diameter checks for PP 15 and 16.</dd></div>
         <div><dt>Done when</dt><dd>You can state and prove the diameter bound in PP 15(a).</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s2b"> Section 2 part B done</label></div>
     </article>
 
     <article class="unit" data-unit="s3">
@@ -381,7 +393,6 @@
         <div><dt>Outline and notes</dt><dd>PP 17 (condition on a and d), 18 (K_3 and bipartite graphs), 19 (at most n squared over 4 edges), 20 (Mantel's theorem, not in the books: use the hints), 21 (odd cycles and bipartitions).</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 19 and state the bipartite characterisation.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s3"> Section 3 done</label></div>
     </article>
   </section>
 
@@ -400,7 +411,6 @@
         <div><dt>Outline and notes</dt><dd>PP 22 (walks counted by powers of A), 23 (bipartite block form), 24 (adjacency matrix properties), 25 (walk counts with B_k), 26 (permutation matrices), 27 (incidence matrices).</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 22(a) by induction and explain PP 23.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s4"> Section 4 done</label></div>
     </article>
 
     <article class="unit" data-unit="s5">
@@ -411,7 +421,6 @@
         <div><dt>Outline and notes</dt><dd>PP 28 (orientations), 29 (strong connectivity, true or false), 30 (tournaments and A plus A transposed), 31 (transitive tournaments).</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 31 (transitive tournaments) and explain why a tournament has a Hamiltonian path.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s5"> Section 5 done</label></div>
     </article>
 
     <article class="unit" data-unit="s6">
@@ -422,7 +431,6 @@
         <div><dt>Outline and notes</dt><dd>PP 32 (engine part, shortest path over states), 33 (fixed and variable cost), 34 (exam-night schedule as a critical path).</dd></div>
         <div><dt>Done when</dt><dd>You can run Dijkstra and the critical path by hand on a small weighted digraph.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s6"> Section 6 done</label></div>
     </article>
   </section>
 
@@ -441,7 +449,6 @@
         <div><dt>Outline and notes</dt><dd>PP 35 (tree characterisation via the degree sum), 36 (unique path), 37 (a faulty induction: find the error), 38 (bridges), 39 (complete bipartite trees), 40 (Cayley's formula), 41 (counting spanning trees with the Laplacian, stretch). NX section 4 (trees and connectivity): check Cayley's formula for small n.</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 35 and PP 36 and name the error in PP 37.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s7"> Section 7 done</label></div>
     </article>
 
     <article class="unit" data-unit="s8">
@@ -452,7 +459,6 @@
         <div><dt>Outline and notes</dt><dd>PP 42 (Fibonacci trees), 43 (B-trees), 44 (twelve coins: counting bound of 3 to the w), 45 (four coins), 46 (four coins, possibly all genuine), 47 (eight coins, stretch), 48 (sorting four elements: comparison bound).</dd></div>
         <div><dt>Done when</dt><dd>You can prove the counting bounds in PP 44 and PP 48 (k comparisons give at most 2 to the k outcomes).</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s8"> Section 8 done</label></div>
     </article>
   </section>
 
@@ -472,7 +478,6 @@
         <div><dt>2018 link</dt><dd>B-1(a) (Euler tours and edge parity). A-2(d) (Hamiltonian status of K_5, K_{2,3}, the octahedron, W_5 and Q_4).</dd></div>
         <div><dt>Done when</dt><dd>You can prove PP 49 and decide the Hamiltonian status of K_{2,3} and the octahedron.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s9"> Section 9 done</label></div>
     </article>
 
     <article class="unit" data-unit="s10">
@@ -484,7 +489,6 @@
         <div><dt>2018 link</dt><dd>B-2(c) (e at most 3n minus 6 for planar graphs). B-3(a) (planarity via Euler). B-3(b) (draw W_5 and the octahedron as planar).</dd></div>
         <div><dt>Done when</dt><dd>You can prove e at most 3n minus 6 from Euler's formula, and PP 58 and PP 60 without hints.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s10"> Section 10 done</label></div>
     </article>
   </section>
 
@@ -504,7 +508,6 @@
         <div><dt>2018 link</dt><dd>A-4(a) (definitions: colouring, chromatic index, crossing number, genus). A-4(b) (Vizing bounds for C_n, K_n and K_{r,s}). A-4(c) (planar graphs are 6-colourable). B-2(b) (independence, clique and colouring of a given graph).</dd></div>
         <div><dt>Done when</dt><dd>You can state Vizing's bounds and prove that planar graphs are 6-colourable.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s11"> Section 11 done</label></div>
     </article>
 
     <article class="unit" data-unit="s12">
@@ -517,7 +520,6 @@
         <div><dt>2018 link</dt><dd>A-3(b, c) (Menger's theorem and max-flow min-cut). B-3(c) (augmenting paths and residual capacity). B-4(a) (Ford-Fulkerson).</dd></div>
         <div><dt>Done when</dt><dd>You can state Menger's theorem and max-flow min-cut, and run Ford-Fulkerson on a six-node network.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s12"> Section 12 done</label></div>
     </article>
   </section>
 
@@ -536,7 +538,6 @@
         <div><dt>Outline and notes</dt><dd>PP 74 (closed walks and eigenvalues), 75 (spectra of K_n, K_{m,n}, C_n, Q_n), 76 (spectrum of bipartite graphs), 77 (largest eigenvalue bounds and multiplicity), 78 (the Laplacian quadratic form), 79 (algebraic connectivity, stretch). Hints for 77 to 79 are in PPN.</dd></div>
         <div><dt>Done when</dt><dd>You can find the spectrum of K_n from J minus I, and state that the multiplicity of Laplacian eigenvalue 0 equals the number of components.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s13"> Section 13 done</label></div>
     </article>
 
     <article class="unit" data-unit="s14">
@@ -548,7 +549,6 @@
         <div><dt>2018 link</dt><dd>A-3(a) (expected number of K_k copies, probability of m edges, Poisson degrees). B-4(b, c) (phase transition and the size of the giant component at mean degree c).</dd></div>
         <div><dt>Done when</dt><dd>You can compute the expected number of triangles in G(n, p) and state the phase transition at mean degree 1.</dd></div>
       </dl>
-      <div class="done-row"><label><input type="checkbox" data-done="s14"> Section 14 done</label></div>
     </article>
   </section>
 
@@ -624,54 +624,35 @@
 
 </main>
 
-<script>
-  // Ticks are stored per section in this browser only.
-  (function () {
-    var KEY = "gt-plan-done";
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
 
-    document.querySelectorAll("input[data-done]").forEach(function (box) {
-      var id = box.getAttribute("data-done");
-      var unit = box.closest(".unit");
-      box.checked = !!saved[id];
-      if (unit) unit.classList.toggle("is-done", box.checked);
-
-      box.addEventListener("change", function () {
-        saved[id] = box.checked;
-        if (unit) unit.classList.toggle("is-done", box.checked);
-        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable: ticks last for this visit only */ }
-      });
-    });
-  })();
-</script>
 <script>
-  // Progress comes from the study material pages, not from the ticks in the plan.
-  // Each section page saves { done, total } under gt-study-summary-<n>.
+  // Progress comes from the study material pages. Section 1 also counts the Chapter 1 page.
   (function () {
-    var TOTAL = 14;
-    function read(n) {
+    var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '1c0', '1c'];
+    var TOTAL = KEYS.length;
+    function read(key) {
       try {
-        var v = JSON.parse(localStorage.getItem('gt-study-summary-' + n) || 'null');
+        var v = JSON.parse(localStorage.getItem('gt-study-summary-' + key) || 'null');
         if (v && v.total > 0) return v;
       } catch (e) { /* ignore */ }
       return { done: 0, total: 0 };
     }
     function update() {
-      var fracSum = 0, complete = 0;
-      for (var n = 1; n <= TOTAL; n++) {
-        var v = read(n);
+      var fracSum = 0;
+      KEYS.forEach(function (key) {
+        var v = read(key);
         var frac = v.total ? v.done / v.total : 0;
         fracSum += frac;
-        var full = !!(v.total && v.done === v.total);
-        if (full) complete++;
-        var li = document.querySelector('#tick-list li[data-sec="' + n + '"]');
-        if (li) li.classList.toggle('is-complete', full);
-      }
+        var el = document.querySelector('.pct-value[data-pct="' + key + '"]');
+        if (el) {
+          el.textContent = Math.round(frac * 100);
+          var card = el.closest('.section-card');
+          if (card) card.classList.toggle('is-complete', !!v.total && v.done === v.total);
+        }
+      });
       var percent = Math.round(fracSum / TOTAL * 100);
       document.getElementById('progress-fill').style.width = percent + '%';
       document.getElementById('progress-percent').textContent = percent;
-      document.getElementById('progress-count').textContent = complete;
       document.querySelector('.progress-track').setAttribute('aria-valuenow', percent);
     }
     window.addEventListener('storage', update);

@@ -314,7 +314,7 @@ window.VIZ_CONFIGS = (function () {
     texts: [
       'Start. All six are on the first shore.',
       'Crossing 1: H1 and H2 go across.',
-      'Crossing 2: H2 rows back.',
+      'Crossing 2: H1 rows back.',
       'Crossing 3: H1 and H3 go across.',
       'Crossing 4: H1 rows back.',
       'Crossing 5: W2 and W3 go across. H2 and H3 wait on the second shore with their own wives, so the rule holds.',
@@ -886,12 +886,541 @@ window.VIZ_CONFIGS = (function () {
   var base = ['vw', 'vx', 'vy', 'vz', 'vu'];
   window.VIZ_CONFIGS['party6'] = { kind: 'graph', label: 'Party of six: the triangle argument', w: 400, h: 300, nodes: pN, edges: pE, steps: [
     { show: base, hl: ['vw', 'vx', 'vy'], hn: { v: 'cur' }, deg: base,
-      text: 'Person v has five pairs. Each pair is solid (know each other) or dotted (strangers). Pigeonhole: at least three pairs share a colour. Here w, x and y are joined to v by solid edges.' },
+      text: 'Person v has five pairs. Each pair is solid (know each other) or dotted (strangers). Pigeonhole: at least three pairs share a colour. <a class="doubt-cite" href="#doubt-pigeonhole-three" data-tip="Pigeonhole: why at least three pairs share a colour?" aria-label="Doubt 5: why at least three pairs share a colour">D5</a> Here w, x and y are joined to v by solid edges.' },
     { show: base.concat(['wx', 'wy', 'xy']), hl: [], cand: ['wx', 'wy', 'xy'], hn: { v: 'cur', w: 'start', x: 'start', y: 'start' },
       text: 'Now look at the three pairs among w, x and y. Each of these pairs is either solid or dotted.' },
     { show: base.concat(['wx']), hl: ['vw', 'vx', 'wx'], hn: { v: 'cur', w: 'start', x: 'start' },
       text: 'Case A: suppose w and x know each other (solid). Then v, w and x all know each other. That is a solid triangle.' },
-    { show: base.concat(['wx', 'wy', 'xy']), hl: ['wx', 'wy', 'xy'], hn: { w: 'bad', x: 'bad', y: 'bad' },
+    { show: base.concat(['wx', 'wy', 'xy']), hl: ['wx', 'wy', 'xy'], dotted: ['wx', 'wy', 'xy'], hn: { w: 'bad', x: 'bad', y: 'bad' },
       text: 'Case B: suppose none of the pairs among w, x and y are solid. Then w, x and y are all strangers to each other. That is a dotted triangle.' }
   ] };
+})();
+
+/* ================= Principles of concept 1.5: one picture each ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+
+  /* Pigeonhole: five pairs go into two colour boxes, so one box holds three */
+  var bN = [
+    { id: 'S', x: 110, y: 230, label: 'solid', sub: 'box 1' }, { id: 'D', x: 290, y: 230, label: 'dotted', sub: 'box 2' }
+  ];
+  var pairsP = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  pairsP.forEach(function (p, i) { bN.push({ id: p, x: 50 + i * 75, y: 60, label: p.toUpperCase() === p ? p : p.replace('p', 'pair '), sub: '' }); });
+  var pE = [
+    { id: 'a1', a: 'p1', b: 'S' }, { id: 'a2', a: 'p2', b: 'D' }, { id: 'a3', a: 'p3', b: 'S' },
+    { id: 'a4', a: 'p4', b: 'D' }, { id: 'a5', a: 'p5', b: 'S' }
+  ];
+  var pid = pE.map(function (e) { return e.id; });
+  C['pig-boxes'] = { kind: 'graph', label: 'Pigeonhole with five pairs and two colours', w: 420, h: 290, r: 22, nodes: bN, edges: pE, steps: [
+    { show: [], hl: [], hn: {}, text: 'Five pairs, labelled pair 1 to pair 5. There are only two colours, so there are two boxes: solid and dotted.' },
+    { show: ['a1', 'a2'], hl: ['a1', 'a2'], hn: {}, text: 'Put pair 1 into the solid box. Put pair 2 into the dotted box.' },
+    { show: ['a1', 'a2', 'a3', 'a4'], hl: ['a3', 'a4'], hn: {}, text: 'Put pair 3 into the solid box, and pair 4 into the dotted box. Each box now has two pairs.' },
+    { show: pid, hl: ['a5'], hn: { S: 'bad' }, text: 'Pair 5 must go into one of the two boxes. Now one box holds three pairs. Pigeonhole: more objects than boxes forces a box to hold two or more.' }
+  ] };
+
+  /* Colouring edges: two kinds of relation shown by solid and dotted edges */
+  var mN = [
+    { id: 'A', x: 80, y: 80, label: 'Ann' }, { id: 'B', x: 320, y: 80, label: 'Bob' },
+    { id: 'C', x: 80, y: 220, label: 'Cat' }, { id: 'D', x: 320, y: 220, label: 'Dan' }
+  ];
+  var mE = [
+    { id: 'AB', a: 'A', b: 'B' }, { id: 'BC', a: 'B', b: 'C', dash: true }, { id: 'CD', a: 'C', b: 'D' },
+    { id: 'AD', a: 'A', b: 'D', dash: true }
+  ];
+  C['colour-edges'] = { kind: 'graph', label: 'Colouring edges for two kinds of relation', w: 400, h: 290, nodes: mN, edges: mE, steps: [
+    { show: [], hl: [], hn: {}, text: 'Four people. Two kinds of relation: solid edges mean they know each other, and dotted edges mean they do not.' },
+    { show: ['AB', 'CD'], hl: ['AB', 'CD'], hn: {}, text: 'Solid edges: Ann knows Bob, and Cat knows Dan.' },
+    { show: ['AB', 'CD', 'BC', 'AD'], hl: ['BC', 'AD'], hn: {}, text: 'Dotted edges: Bob and Cat are strangers, and Ann and Dan are strangers.' },
+    { show: ['AB', 'CD', 'BC', 'AD'], hl: [], hn: {}, text: 'Each pair now has one colour. Counting solid and dotted edges is then a count of one kind of relation.' }
+  ] };
+
+  /* Place the most constrained items first */
+  var oN = [
+    { id: 'X', x: 70, y: 150, label: 'X', sub: '1 choice' }, { id: 'Y', x: 170, y: 150, label: 'Y', sub: '2 choices' },
+    { id: 'Z', x: 270, y: 150, label: 'Z', sub: '3 choices' }, { id: 'W', x: 360, y: 150, label: 'W', sub: '4 choices' }
+  ];
+  C['order-first'] = { kind: 'graph', label: 'Most constrained first', w: 420, h: 240, nodes: oN, edges: [], steps: [
+    { show: [], hl: [], hn: {}, text: 'Four items. Each has a different number of allowed places: X has 1, Y has 2, Z has 3 and W has 4.' },
+    { show: [], hl: [], hn: { X: 'start' }, text: 'Place the item with the fewest choices first: X. It has only one place, so nothing else is decided by a guess.' },
+    { show: [], hl: [], hn: { X: 'start', Y: 'cur' }, text: 'Next, Y has two choices, and one is already used by X. So Y has only one real choice left.' },
+    { show: [], hl: [], hn: { X: 'start', Y: 'start', Z: 'cur' }, text: 'Then Z, and last W. Each step has the fewest options left, so the search stays small.' }
+  ] };
+})();
+
+/* ================= Doubt: what "two circles are joined when they touch" means ================= */
+(function () {
+  var tN = [
+    { id: 'X', x: 80, y: 130, label: 'X' }, { id: 'Y', x: 200, y: 130, label: 'Y' }, { id: 'Z', x: 320, y: 130, label: 'Z' }
+  ];
+  var tE = [ { id: 'XY', a: 'X', b: 'Y' } ];
+  window.VIZ_CONFIGS['touch'] = { kind: 'graph', label: 'Touching circles are joined', w: 400, h: 220, nodes: tN, edges: tE, steps: [
+    { show: [], hl: [], hn: {}, text: 'Three circles, X, Y and Z. Two circles touch when a line joins them. Each touching pair becomes one edge.' },
+    { show: ['XY'], hl: ['XY'], hn: {}, text: 'X and Y touch, so X and Y are joined by an edge. The edge is one line in the graph.' },
+    { show: ['XY'], hl: [], hn: { Z: 'bad' }, text: 'Y and Z do not touch, so Y and Z are not joined. Z has no edge.' }
+  ] };
+})();
+
+/* ================= Doubt D4: an example of breaking the eight-circles rule ================= */
+(function () {
+  var base = {
+    nodes: [
+      { id: 'L', x: 70, y: 170, label: '' }, { id: 'TL', x: 170, y: 90, label: '' }, { id: 'TR', x: 330, y: 90, label: '' },
+      { id: 'R', x: 430, y: 170, label: '' }, { id: 'ML', x: 210, y: 170, label: '' }, { id: 'MR', x: 290, y: 170, label: '' },
+      { id: 'BL', x: 170, y: 250, label: '' }, { id: 'BR', x: 330, y: 250, label: '' }
+    ],
+    edges: [
+      { id: 'e1', a: 'L', b: 'TL' }, { id: 'e2', a: 'L', b: 'BL' }, { id: 'e3', a: 'L', b: 'ML' },
+      { id: 'e4', a: 'R', b: 'TR' }, { id: 'e5', a: 'R', b: 'BR' }, { id: 'e6', a: 'R', b: 'MR' },
+      { id: 'e7', a: 'TL', b: 'TR' }, { id: 'e8', a: 'BL', b: 'BR' }, { id: 'e9', a: 'TL', b: 'ML' },
+      { id: 'e10', a: 'TL', b: 'MR' }, { id: 'e11', a: 'TR', b: 'ML' }, { id: 'e12', a: 'TR', b: 'MR' },
+      { id: 'e13', a: 'BL', b: 'ML' }, { id: 'e14', a: 'BL', b: 'MR' }, { id: 'e15', a: 'BR', b: 'ML' },
+      { id: 'e16', a: 'BR', b: 'MR' }, { id: 'e17', a: 'ML', b: 'MR' }
+    ]
+  };
+  var all = base.edges.map(function (e) { return e.id; });
+  window.VIZ_CONFIGS['violate'] = { kind: 'graph', label: 'A breaking placement', w: 520, h: 300, nodes: base.nodes, edges: base.edges, steps: [
+    { show: all, hl: [], hn: {}, label: {}, text: 'The rule: two touching circles must not hold letters that are neighbours in the alphabet. Here is a placement that breaks it.' },
+    { show: all, hl: [], hn: { ML: 'cur' }, label: { ML: 'A' }, text: 'Put A in the middle circle ML.' },
+    { show: all, hl: [], hn: { ML: 'start', MR: 'cur' }, label: { ML: 'A', MR: 'B' }, text: 'Put B in the circle MR. ML and MR touch, because the edge e17 joins them.' },
+    { show: all, hl: ['e17'], hn: { ML: 'bad', MR: 'bad' }, label: { ML: 'A', MR: 'B' }, text: 'Violation: A and B touch, and B is the next letter after A in the alphabet. This breaks the rule.' },
+    { show: all, hl: [], hn: { MR: 'goal' }, label: { ML: 'A', MR: 'H' }, text: 'A valid choice: put H in MR instead. H is not next to A in the alphabet, so the rule holds.' }
+  ] };
+})();
+
+/* ================= Problem 3 (cubes): the stack as a picture ================= */
+(function () {
+  var cubes = [
+    { front: 'R', back: 'B', left: 'G', right: 'R' },
+    { front: 'B', back: 'R', left: 'R', right: 'G' },
+    { front: 'Y', back: 'G', left: 'Y', right: 'B' },
+    { front: 'G', back: 'Y', left: 'B', right: 'Y' }
+  ];
+  var texts = [
+    'Four cubes, one on top of another, make a 4 by 1 stack. Each cube shows four sides: front, back, left and right. The aim: each side of the stack shows R, B, G and Y. Press Next step to add cube 1.',
+    'Cube 1 shows R on the front, B on the back, G on the left, and R on the right.',
+    'Cube 2 shows B on the front, R on the back, R on the left, and G on the right.',
+    'Cube 3 shows Y on the front, G on the back, Y on the left, and B on the right.',
+    'Cube 4 shows G on the front, Y on the back, B on the left, and Y on the right.',
+    'Check each side of the stack. Front: R, B, Y, G. Back: B, R, G, Y. Left: G, R, Y, B. Right: R, G, B, Y. Every side shows all four colours, so the stack works.'
+  ];
+  window.VIZ_CONFIGS['cubes-stack'] = { kind: 'stack', label: 'Four cubes stacked', cubes: cubes, sideOk: true, texts: texts, steps: texts };
+})();
+
+/* ================= Four-cube method from the book (Fig 1.56 cubes): steps 2 to 5 ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  var colClass = { R: 'colR', B: 'colB', G: 'colG', Y: 'colY' };
+  var BN = [
+    { id: 'R', x: 60, y: 60, label: 'R' }, { id: 'B', x: 240, y: 60, label: 'B' },
+    { id: 'G', x: 60, y: 220, label: 'G' }, { id: 'Y', x: 240, y: 220, label: 'Y' }
+  ];
+  var hn = { R: 'colR', B: 'colB', G: 'colG', Y: 'colY' };
+  var BE = [
+    { id: 'c1LR', a: 'R', b: 'G', label: '1 left-right', group: 'g2' },
+    { id: 'c1FB', a: 'Y', b: 'B', label: '1 front-back', off: -30, group: 'g1' },
+    { id: 'c1TB', a: 'R', b: 'R', loop: true, label: '1 top-bottom: unused', dash: true },
+    { id: 'c2TB', a: 'R', b: 'Y', label: '2 top-bottom: unused', dash: true },
+    { id: 'c2LR', a: 'R', b: 'B', label: '2 left-right', off: -30, group: 'g2' },
+    { id: 'c2FB', a: 'Y', b: 'G', label: '2 front-back', off: -30, group: 'g1' },
+    { id: 'c3LR', a: 'B', b: 'R', label: '3 left-right', off: 30, group: 'g1' },
+    { id: 'c3FB', a: 'B', b: 'Y', label: '3 front-back', group: 'g2' },
+    { id: 'c3TB', a: 'G', b: 'G', loop: true, label: '3 top-bottom: unused', dash: true },
+    { id: 'c4TB', a: 'B', b: 'Y', label: '4 top-bottom: unused', off: 30, dash: true },
+    { id: 'c4LR', a: 'G', b: 'R', label: '4 left-right', off: 30, group: 'g1' },
+    { id: 'c4FB', a: 'Y', b: 'G', label: '4 front-back', off: 30, group: 'g2' }
+  ];
+  function cubeIds(k) { return BE.filter(function (e) { return e.id.indexOf('c' + k) === 0; }).map(function (e) { return e.id; }); }
+  function nodeHn() { return hn; }
+
+  /* step 2: one graph per cube */
+  var s2 = [{ show: [], hl: [], hn: nodeHn(), text: 'Each cube gives its own graph on the four colours. A pair of opposite faces becomes an edge between their two colours. Two faces of the same colour become a loop.' }];
+  s2.push({ show: cubeIds(1), hl: cubeIds(1), hn: nodeHn(), text: 'Cube 1: top R and bottom R, so the top-bottom pair is a loop at R (not used). Left R and right G give the edge RG. Front Y and back B give the edge YB.' });
+  s2.push({ show: cubeIds(2), hl: cubeIds(2), hn: nodeHn(), text: 'Cube 2: top R and bottom Y give the edge RY (top-bottom, not used). Left R and right B give the edge RB. Front Y and back G give the edge YG.' });
+  s2.push({ show: cubeIds(3), hl: cubeIds(3), hn: nodeHn(), text: 'Cube 3: top G and bottom G give a loop at G (not used). Left B and right R give the edge BR. Front B and back Y give the edge BY.' });
+  s2.push({ show: cubeIds(4), hl: cubeIds(4), hn: nodeHn(), text: 'Cube 4: top B and bottom Y give the edge BY (top-bottom, not used). Left G and right R give the edge GR. Front Y and back G give the edge YG.' });
+  C['book-cube-graphs'] = { kind: 'graph', label: 'One graph per cube (book method, step 2)', w: 300, h: 290, nodes: BN, edges: BE, steps: s2 };
+
+  /* step 3: superimpose the four graphs; each edge keeps its cube number */
+  var s3 = [{ show: [], hl: [], hn: nodeHn(), text: 'Put all four graphs on the same four colour points. Each edge keeps the number of its cube, so you can always tell which cube it came from.' }];
+  var acc = [];
+  [1, 2, 3, 4].forEach(function (k) {
+    acc = acc.concat(cubeIds(k));
+    s3.push({ show: acc.slice(), hl: cubeIds(k), hn: nodeHn(), text: 'Add cube ' + k + ' to the picture. Two edges can join the same two colours (for example the edges RB from cubes 2 and 3), and both are kept.' });
+  });
+  s3.push({ show: acc.slice(), hl: [], hn: nodeHn(), text: 'This is the superimposed graph. A stacking needs two subgraphs, H1 and H2, that use these edges (step 4).' });
+  C['book-superimposed'] = { kind: 'graph', label: 'Superimposed graph (book method, step 3)', w: 300, h: 290, nodes: BN, edges: BE, steps: s3 };
+
+  /* step 4: H1 (front and back) and H2 (left and right) */
+  var all = BE.map(function (e) { return e.id; });
+  var h1 = ['c1FB', 'c2FB', 'c3LR', 'c4LR'];
+  var h2 = ['c1LR', 'c2LR', 'c3FB', 'c4FB'];
+  var s4 = [{ show: [], hl: [], hn: nodeHn(), text: 'H1 holds the front and back pair of each cube. H2 holds the left and right pair. Each subgraph takes one edge from each cube, the two share no edge, and every colour has degree 2.' }];
+  var shown = [];
+  h1.forEach(function (id, k) {
+    shown = shown.concat([id]);
+    s4.push({ show: shown.slice(), hl: [id], hn: nodeHn(), text: 'H1, step ' + (k + 1) + ': take the front and back pair of cube ' + (k + 1) + ' (edge ' + BE.filter(function (e) { return e.id === id; })[0].label + ').' });
+  });
+  s4.push({ show: shown.slice(), hl: [], deg: shown.slice(), hn: nodeHn(), text: 'H1 is a closed loop R, B, Y, G, R. Each colour touches exactly two edges of H1, so H1 is regular of degree 2.' });
+  h2.forEach(function (id, k) {
+    shown = shown.concat([id]);
+    s4.push({ show: shown.slice(), hl: [id], hn: nodeHn(), text: 'H2, step ' + (k + 1) + ': take the left and right pair of cube ' + (k + 1) + ' (edge ' + BE.filter(function (e) { return e.id === id; })[0].label + ').' });
+  });
+  s4.push({ show: shown.slice(), hl: [], deg: h2.concat([]), hn: nodeHn(), text: 'H2 is also a closed loop. It shares no edge with H1, so the stacking works. The grey dashed edges are the top-bottom pairs, which are hidden in the stack.' });
+  C['book-h1-h2'] = { kind: 'graph', label: 'H1 and H2 (book method, step 4)', w: 300, h: 290, nodes: BN, edges: BE, steps: s4 };
+
+  /* step 5: read the stacking */
+  C['book-stack'] = { kind: 'stack', label: 'The stacking (book method, step 5)', sideOk: true,
+    cubes: [
+      { front: 'Y', back: 'B', left: 'R', right: 'G' },
+      { front: 'G', back: 'Y', left: 'B', right: 'R' },
+      { front: 'B', back: 'R', left: 'Y', right: 'B' },
+      { front: 'R', back: 'G', left: 'G', right: 'Y' }
+    ],
+    texts: [
+      'Each cube is put in place with its front-back pair from H1 and its left-right pair from H2. Press Next step to add cube 1.',
+      'Cube 1: front Y, back B (H1 pair YB); left R, right G (H2 pair RG).',
+      'Cube 2: front G, back Y (H1 pair GY); left B, right R (H2 pair BR).',
+      'Cube 3: front B, back R (H1 pair BR); left Y, right B (H2 pair YB).',
+      'Cube 4: front R, back G (H1 pair RG); left G, right Y (H2 pair GY).',
+      'Check. Front: Y, G, B, R. Back: B, Y, R, G. Left: R, B, Y, G. Right: G, R, B, Y. Every side shows all four colours.'
+    ],
+    steps: [0, 1, 2, 3, 4, 5] };
+})();
+
+/* ================= Step 4 with the solution conditions shown one by one ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  var BN = [
+    { id: 'R', x: 60, y: 60, label: 'R' }, { id: 'B', x: 240, y: 60, label: 'B' },
+    { id: 'G', x: 60, y: 220, label: 'G' }, { id: 'Y', x: 240, y: 220, label: 'Y' }
+  ];
+  var hn = { R: 'colR', B: 'colB', G: 'colG', Y: 'colY' };
+  var BE = C['book-superimposed'].edges;
+  var all = BE.map(function (e) { return e.id; });
+  var h1 = ['c1FB', 'c2FB', 'c3LR', 'c4LR'];
+  var h2 = ['c1LR', 'c2LR', 'c3FB', 'c4FB'];
+  function lab(id) { return BE.filter(function (e) { return e.id === id; })[0].label; }
+  var steps = [{ show: [], hl: [], hn: hn, text: 'We need two subgraphs, H1 and H2. Check the four conditions as the figure builds them: (1) each subgraph contains all four vertices, (2) each subgraph has exactly one edge from each cube, (3) H1 and H2 share no edge, (4) every vertex has degree 2 in each subgraph.' }];
+  var shown = [];
+  h1.forEach(function (id, k) {
+    shown = shown.concat([id]);
+    steps.push({ show: shown.slice(), hl: [id], hn: hn, text: 'H1: take the front-back pair of cube ' + (k + 1) + ' (edge ' + lab(id) + '). This is the only edge from cube ' + (k + 1) + ' in H1 so far.' });
+  });
+  steps.push({ show: shown.slice(), hl: [], hn: hn, deg: shown.slice(), text: 'H1 check. (1) All four vertices R, B, Y, G are on the loop. (2) It has one edge from each cube: cubes 1, 2, 3 and 4. (4) Every vertex has degree 2. So H1 satisfies the conditions.' });
+  h2.forEach(function (id, k) {
+    shown = shown.concat([id]);
+    steps.push({ show: shown.slice(), hl: [id], hn: hn, text: 'H2: take the left-right pair of cube ' + (k + 1) + ' (edge ' + lab(id) + '). This edge is not one of H1\'s edges, so condition (3) still holds.' });
+  });
+  steps.push({ show: shown.slice(), hl: [], hn: hn, deg: h2.slice(), text: 'H2 check. (1) All four vertices are on the loop. (2) One edge from each cube. (4) Every vertex has degree 2. So H2 satisfies the conditions.' });
+  steps.push({ show: all.filter(function (id) { return h1.indexOf(id) >= 0 || h2.indexOf(id) >= 0; }), hl: [], hn: hn, text: 'Condition (3): H1 and H2 are edge-disjoint. The eight edges are all different, so no edge is in both. The solution exists.' });
+  C['book-h1-h2'] = { kind: 'graph', label: 'H1 and H2 with the conditions checked', w: 300, h: 290, nodes: BN, edges: BE, steps: steps };
+})();
+
+/* ================= Step 4 as two separate figures: H1 alone, then H2 alone ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  var base = C['book-superimposed'];
+  var BN = base.nodes, BE = base.edges;
+  var hn = { R: 'colR', B: 'colB', G: 'colG', Y: 'colY' };
+  function lab(id) { return BE.filter(function (e) { return e.id === id; })[0].label; }
+  function build(ids, name, intro, tails) {
+    var steps = [{ show: [], hl: [], hn: hn, text: intro }];
+    var shown = [];
+    ids.forEach(function (id, k) {
+      shown = shown.concat([id]);
+      steps.push({ show: shown.slice(), hl: [id], hn: hn, text: name + ', step ' + (k + 1) + ': take the edge ' + lab(id) + '. It is the only edge from cube ' + (k + 1) + ' in ' + name + '.' });
+    });
+    tails.forEach(function (t) {
+      steps.push({ show: shown.slice(), hl: [], hn: hn, deg: t.deg ? shown.slice() : undefined, text: t.text });
+    });
+    return { kind: 'graph', label: name + ' alone', w: 300, h: 290, nodes: BN, edges: BE, steps: steps };
+  }
+  C['book-h1'] = build(['c1FB', 'c2FB', 'c3LR', 'c4LR'], 'H1',
+    'H1 holds the front-back pair of each cube. Only H1\'s edges are drawn here. Build H1 one cube at a time.',
+    [{ deg: true, text: 'H1 check. (1) All four vertices R, B, Y and G are on the loop. (2) It has one edge from each cube: cubes 1, 2, 3 and 4. (4) Every vertex has degree 2. So H1 is a valid subgraph.' }]);
+  C['book-h2'] = build(['c1LR', 'c2LR', 'c3FB', 'c4FB'], 'H2',
+    'H2 holds the left-right pair of each cube. Only H2\'s edges are drawn here. Build H2 one cube at a time.',
+    [{ deg: true, text: 'H2 check. (1) All four vertices are on the loop. (2) One edge from each cube. (4) Every vertex has degree 2. So H2 is a valid subgraph.' },
+     { deg: false, text: 'Condition (3): H1 and H2 share no edge. H1 uses the front-back edges YB, YG, RB and GR. H2 uses the left-right edges RG, RB, BY and YG as its own edges, so the two lists are different edges with the same colours. The solution exists.' }]);
+})();
+
+/* ================= Split H1 and H2 for exercises 1.49 and 1.50 ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  function onlyGroup(src, group, label) {
+    var base = C[src];
+    var edges = base.edges.filter(function (e) { return e.group === group; });
+    var ids = edges.map(function (e) { return e.id; });
+    var steps = base.steps.map(function (st) {
+      return Object.assign({}, st, {
+        show: st.show.filter(function (id) { return ids.indexOf(id) >= 0; }),
+        hl: st.hl.filter(function (id) { return ids.indexOf(id) >= 0; }),
+        deg: st.deg ? st.deg.filter(function (id) { return ids.indexOf(id) >= 0; }) : undefined
+      });
+    });
+    return { kind: 'graph', label: label, w: base.w, h: base.h, nodes: base.nodes, edges: base.edges, steps: steps };
+  }
+  C['cubes-h1'] = onlyGroup('cubes', 'g1', 'Exercise 1.49: H1 alone');
+  C['cubes-h2'] = onlyGroup('cubes', 'g2', 'Exercise 1.49: H2 alone');
+
+  var P = C['case150'];
+  var nodes = P.nodes;
+  var h2steps = [
+    { show: [], hl: [], hn: {}, text: 'H2 is the other side pair of each cube. In each case of exercise 1.50, cubes 3 and 4 give H2 the edges that H1 did not take.' },
+    { show: ['c3YB', 'c4BR'], hl: ['c3YB', 'c4BR'], hn: {}, text: 'Case 1: H1 took R and G (cube 3) and Y and G (cube 4). So H2 takes Y and B (cube 3) and B and R (cube 4).' },
+    { show: ['c3YB', 'c4YG'], hl: ['c3YB', 'c4YG'], hn: {}, text: 'Case 2: H1 took R and G (cube 3) and B and R (cube 4). So H2 takes Y and B (cube 3) and Y and G (cube 4).' },
+    { show: ['c3RG', 'c4BR'], hl: ['c3RG', 'c4BR'], hn: {}, text: 'Case 3: H1 took Y and B (cube 3) and Y and G (cube 4). So H2 takes R and G (cube 3) and B and R (cube 4).' },
+    { show: ['c3RG', 'c4YG'], hl: ['c3RG', 'c4YG'], hn: {}, text: 'Case 4: H1 took Y and B (cube 3) and B and R (cube 4). So H2 takes R and G (cube 3) and Y and G (cube 4).' },
+    { show: [], hl: [], hn: {}, text: 'Each H2 also needs one edge from cubes 1 and 2, and every vertex of degree 2. Because H1 already fails in every case, no stacking exists. The H2 cases are shown for completeness.' }
+  ];
+  C['case150-h2'] = { kind: 'graph', label: 'Exercise 1.50: H2 for each case', w: P.w, h: P.h, nodes: nodes, edges: P.edges, steps: h2steps };
+  C['case150'] = Object.assign({}, P, { label: 'Exercise 1.50: H1 cases' });
+})();
+
+/* ================= PP 1 full walk-through: allowable states and the whole solution ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  C['pp1-states'] = { kind: 'boat', label: 'PP 1: the allowable states', states: [
+    { L: ['W', 'G'], R: ['F', 'C'], boat: 'R' },
+    { L: ['F', 'W', 'G', 'C'], R: [], boat: 'L' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'R' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'L' },
+    { L: ['G'], R: ['F', 'W', 'C'], boat: 'R' },
+    { L: ['F', 'G', 'W'], R: ['C'], boat: 'L' },
+    { L: ['G', 'C'], R: ['F', 'W'], boat: 'R' },
+    { L: ['W'], R: ['F', 'G', 'C'], boat: 'R' },
+    { L: ['C'], R: ['F', 'W', 'G'], boat: 'R' },
+    { L: ['F', 'C'], R: ['W', 'G'], boat: 'L' },
+    { L: ['F', 'W', 'C'], R: ['G'], boat: 'L' },
+    { L: [], R: ['F', 'W', 'G', 'C'], boat: 'R' }
+  ], texts: [
+    'Not allowed: the wolf and goat are on the first bank with no farmer. The wolf would eat the goat, so this state is removed.',
+    'Allowed: the start. Everything is on the first bank.',
+    'Allowed: the goat is with the farmer on the second bank. The wolf and cabbage are alone on the first bank, which is safe.',
+    'Allowed: the farmer is back on the first bank. The wolf and cabbage are there with him.',
+    'Allowed: the goat is alone on the first bank. That is safe, because there is no wolf or cabbage with it.',
+    'Allowed: the farmer is on the first bank with the wolf and the goat. Only the cabbage is on the second bank.',
+    'Allowed: the goat and the cabbage are on the first bank with no farmer. That is not safe, so this state is removed.',
+    'Allowed: only the wolf is on the first bank, with no farmer. Safe.',
+    'Allowed: only the cabbage is on the first bank. Safe.',
+    'Allowed: the farmer and the cabbage are on the first bank, with the wolf and goat on the second bank.',
+    'Allowed: the farmer, the wolf and the cabbage are on the first bank. The goat is alone on the second bank. Safe.',
+    'Allowed: the goal. Everything is on the second bank.'
+  ] };
+
+  var sol = [
+    { L: ['F', 'W', 'G', 'C'], R: [], boat: 'L' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'R' },
+    { L: ['F', 'W', 'C'], R: ['G'], boat: 'L' },
+    { L: ['W'], R: ['F', 'G', 'C'], boat: 'R' },
+    { L: ['F', 'W', 'G'], R: ['C'], boat: 'L' },
+    { L: ['G'], R: ['F', 'W', 'C'], boat: 'R' },
+    { L: ['F', 'G'], R: ['W', 'C'], boat: 'L' },
+    { L: [], R: ['F', 'W', 'G', 'C'], boat: 'R' }
+  ];
+  C['pp1-notation'] = { kind: 'boat', label: 'PP 1: solution 1, crossing by crossing', states: sol, texts: [
+    'Start: F, W, G and C are on the first bank. The boat is on the first bank with the farmer.',
+    'Crossing 1: the farmer takes the goat across. Left: W and C. Right: F and G. The wolf and cabbage are safe without the farmer.',
+    'Crossing 2: the farmer rows back alone. Left: F, W and C. Right: G.',
+    'Crossing 3: the farmer takes the cabbage across. Left: W. Right: F, G and C. The wolf is alone, which is safe.',
+    'Crossing 4: the farmer brings the goat back. Left: F, W and G. Right: C.',
+    'Crossing 5: the farmer takes the wolf across. Left: G. Right: F, W and C. The goat is alone, which is safe.',
+    'Crossing 6: the farmer rows back alone. Left: F and G. Right: W and C.',
+    'Crossing 7: the farmer takes the goat across. Everything is on the second bank. Solved in seven crossings.'
+  ] };
+})();
+
+/* ================= PP 1: allowable states, corrected list ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  C['pp1-states'] = { kind: 'boat', label: 'PP 1: the allowable states', states: [
+    { L: ['W', 'G'], R: ['F', 'C'], boat: 'R' },
+    { L: ['F', 'W', 'G', 'C'], R: [], boat: 'L' },
+    { L: ['F', 'G', 'C'], R: ['W'], boat: 'L' },
+    { L: ['F', 'W', 'C'], R: ['G'], boat: 'L' },
+    { L: ['F', 'W', 'G'], R: ['C'], boat: 'L' },
+    { L: ['F', 'G'], R: ['W', 'C'], boat: 'L' },
+    { L: [], R: ['F', 'W', 'G', 'C'], boat: 'R' },
+    { L: ['W'], R: ['F', 'G', 'C'], boat: 'R' },
+    { L: ['G'], R: ['F', 'W', 'C'], boat: 'R' },
+    { L: ['C'], R: ['F', 'W', 'G'], boat: 'R' },
+    { L: ['W', 'C'], R: ['F', 'G'], boat: 'R' }
+  ], texts: [
+    'Not allowed. The farmer is on the second bank. The wolf and goat are alone on the first bank, so the wolf would eat the goat.',
+    'Allowed (1 of 10): the start. Everything is on the first bank with the farmer.',
+    'Allowed (2 of 10): the farmer, goat and cabbage are together. The wolf is alone on the second bank, which is safe.',
+    'Allowed (3 of 10): the farmer, wolf and cabbage are together. The goat is alone on the second bank, which is safe.',
+    'Allowed (4 of 10): the farmer, wolf and goat are together. The cabbage is alone on the second bank, which is safe.',
+    'Allowed (5 of 10): the farmer and goat are on the first bank. The wolf and cabbage are together on the second bank, which is safe.',
+    'Allowed (6 of 10): the goal. Everything is on the second bank with the farmer.',
+    'Allowed (7 of 10): the wolf is alone on the first bank, with the farmer on the second bank. Safe.',
+    'Allowed (8 of 10): the goat is alone on the first bank. Safe.',
+    'Allowed (9 of 10): the cabbage is alone on the first bank. Safe.',
+    'Allowed (10 of 10): the wolf and cabbage are on the first bank with no farmer. Safe, because the wolf and cabbage are not a forbidden pair.',
+    'Summary: of all the ways to split the four items, ten states are allowed. The others leave the wolf with the goat, or the goat with the cabbage, with no farmer.'
+  ] };
+})();
+
+
+/* ================= PP 2 and PP 3 state graphs (generated) ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  C["pp2-graph"] = {"kind": "graph", "label": "PP 2: state graph (jealous husbands)", "w": 860, "h": 360, "r": 12, "nodes": [{"id": "S0", "x": 60, "y": 180, "label": "S0"}, {"id": "S1", "x": 183, "y": 63, "label": "S1"}, {"id": "S2", "x": 183, "y": 110, "label": "S2"}, {"id": "S3", "x": 183, "y": 157, "label": "S3"}, {"id": "S4", "x": 183, "y": 203, "label": "S4"}, {"id": "S5", "x": 183, "y": 250, "label": "S5"}, {"id": "S6", "x": 183, "y": 297, "label": "S6"}, {"id": "S7", "x": 307, "y": 110, "label": "S7"}, {"id": "S8", "x": 307, "y": 250, "label": "S8"}, {"id": "S9", "x": 430, "y": 110, "label": "S9"}, {"id": "S10", "x": 430, "y": 250, "label": "S10"}, {"id": "S11", "x": 553, "y": 87, "label": "S11"}, {"id": "S12", "x": 553, "y": 180, "label": "S12"}, {"id": "S13", "x": 553, "y": 273, "label": "S13"}, {"id": "S14", "x": 677, "y": 180, "label": "S14"}, {"id": "S15", "x": 800, "y": 87, "label": "S15"}, {"id": "S16", "x": 800, "y": 180, "label": "S16"}, {"id": "S17", "x": 800, "y": 273, "label": "S17"}], "edges": [{"id": "e0", "a": "S0", "b": "S1"}, {"id": "e1", "a": "S0", "b": "S2"}, {"id": "e2", "a": "S0", "b": "S3"}, {"id": "e3", "a": "S0", "b": "S4"}, {"id": "e4", "a": "S0", "b": "S5"}, {"id": "e5", "a": "S0", "b": "S6"}, {"id": "e6", "a": "S4", "b": "S7"}, {"id": "e7", "a": "S5", "b": "S8"}, {"id": "e8", "a": "S6", "b": "S8"}, {"id": "e9", "a": "S6", "b": "S7"}, {"id": "e10", "a": "S7", "b": "S9"}, {"id": "e11", "a": "S8", "b": "S10"}, {"id": "e12", "a": "S9", "b": "S11"}, {"id": "e13", "a": "S9", "b": "S12"}, {"id": "e14", "a": "S10", "b": "S13"}, {"id": "e15", "a": "S10", "b": "S12"}, {"id": "e16", "a": "S11", "b": "S14"}, {"id": "e17", "a": "S12", "b": "S14"}, {"id": "e18", "a": "S13", "b": "S14"}, {"id": "e19", "a": "S14", "b": "S15"}, {"id": "e20", "a": "S14", "b": "S16"}, {"id": "e21", "a": "S14", "b": "S17"}], "steps": [{"show": [], "hl": [], "hn": {"S0": "start", "S14": "goal"}, "text": "The state graph. Each vertex S0 to S17 is an allowed state. Each edge is one legal boat trip. Start at S0 and reach the goal S14. The path below is a shortest path."}, {"show": ["e3"], "hl": ["e3"], "hn": {"S0": "start", "S14": "goal", "S4": "cur"}, "text": "Crossing 1. first bank: H2 W2 | second bank: H1 W1 | boat on the second bank."}, {"show": ["e3", "e6"], "hl": ["e6"], "hn": {"S0": "start", "S14": "goal", "S7": "cur"}, "text": "Crossing 2. first bank: H1 H2 W2 | second bank: W1 | boat on the first bank."}, {"show": ["e3", "e6", "e10"], "hl": ["e10"], "hn": {"S0": "start", "S14": "goal", "S9": "cur"}, "text": "Crossing 3. first bank: W2 | second bank: H1 H2 W1 | boat on the second bank."}, {"show": ["e3", "e6", "e10", "e12"], "hl": ["e12"], "hn": {"S0": "start", "S14": "goal", "S11": "cur"}, "text": "Crossing 4. first bank: H2 W2 | second bank: H1 W1 | boat on the first bank."}, {"show": ["e3", "e6", "e10", "e12", "e16"], "hl": ["e16"], "hn": {"S0": "start", "S14": "cur"}, "text": "Crossing 5. first bank: (nothing) | second bank: H1 H2 W1 W2 | boat on the second bank."}, {"show": ["e3", "e6", "e10", "e12", "e16"], "hl": [], "hn": {"S14": "goal"}, "text": "Goal reached in 5 crossings. This is the shortest path, because breadth-first search finds the fewest moves."}]};
+  C["pp3-graph"] = {"kind": "graph", "label": "PP 3: state graph (three jealous wives)", "w": 960, "h": 420, "r": 12, "nodes": [{"id": "S0", "x": 60, "y": 210, "label": "S0"}, {"id": "S1", "x": 130, "y": 59, "label": "S1"}, {"id": "S2", "x": 130, "y": 97, "label": "S2"}, {"id": "S3", "x": 130, "y": 134, "label": "S3"}, {"id": "S4", "x": 130, "y": 172, "label": "S4"}, {"id": "S5", "x": 130, "y": 210, "label": "S5"}, {"id": "S6", "x": 130, "y": 248, "label": "S6"}, {"id": "S7", "x": 130, "y": 286, "label": "S7"}, {"id": "S8", "x": 130, "y": 323, "label": "S8"}, {"id": "S9", "x": 130, "y": 361, "label": "S9"}, {"id": "S10", "x": 200, "y": 97, "label": "S10"}, {"id": "S11", "x": 200, "y": 210, "label": "S11"}, {"id": "S12", "x": 200, "y": 323, "label": "S12"}, {"id": "S13", "x": 270, "y": 210, "label": "S13"}, {"id": "S14", "x": 340, "y": 97, "label": "S14"}, {"id": "S15", "x": 340, "y": 210, "label": "S15"}, {"id": "S16", "x": 340, "y": 323, "label": "S16"}, {"id": "S17", "x": 410, "y": 97, "label": "S17"}, {"id": "S18", "x": 410, "y": 210, "label": "S18"}, {"id": "S19", "x": 410, "y": 323, "label": "S19"}, {"id": "S20", "x": 480, "y": 97, "label": "S20"}, {"id": "S21", "x": 480, "y": 210, "label": "S21"}, {"id": "S22", "x": 480, "y": 323, "label": "S22"}, {"id": "S23", "x": 550, "y": 97, "label": "S23"}, {"id": "S24", "x": 550, "y": 210, "label": "S24"}, {"id": "S25", "x": 550, "y": 323, "label": "S25"}, {"id": "S26", "x": 620, "y": 210, "label": "S26"}, {"id": "S27", "x": 690, "y": 97, "label": "S27"}, {"id": "S28", "x": 690, "y": 210, "label": "S28"}, {"id": "S29", "x": 690, "y": 323, "label": "S29"}, {"id": "S30", "x": 760, "y": 68, "label": "S30"}, {"id": "S31", "x": 760, "y": 125, "label": "S31"}, {"id": "S32", "x": 760, "y": 182, "label": "S32"}, {"id": "S33", "x": 760, "y": 238, "label": "S33"}, {"id": "S34", "x": 760, "y": 295, "label": "S34"}, {"id": "S35", "x": 760, "y": 352, "label": "S35"}, {"id": "S36", "x": 830, "y": 210, "label": "S36"}, {"id": "S37", "x": 900, "y": 97, "label": "S37"}, {"id": "S38", "x": 900, "y": 210, "label": "S38"}, {"id": "S39", "x": 900, "y": 323, "label": "S39"}], "edges": [{"id": "e0", "a": "S0", "b": "S1"}, {"id": "e1", "a": "S0", "b": "S2"}, {"id": "e2", "a": "S0", "b": "S3"}, {"id": "e3", "a": "S0", "b": "S4"}, {"id": "e4", "a": "S0", "b": "S5"}, {"id": "e5", "a": "S0", "b": "S6"}, {"id": "e6", "a": "S0", "b": "S7"}, {"id": "e7", "a": "S0", "b": "S8"}, {"id": "e8", "a": "S0", "b": "S9"}, {"id": "e9", "a": "S4", "b": "S10"}, {"id": "e10", "a": "S4", "b": "S11"}, {"id": "e11", "a": "S5", "b": "S12"}, {"id": "e12", "a": "S5", "b": "S11"}, {"id": "e13", "a": "S6", "b": "S11"}, {"id": "e14", "a": "S7", "b": "S12"}, {"id": "e15", "a": "S7", "b": "S10"}, {"id": "e16", "a": "S8", "b": "S10"}, {"id": "e17", "a": "S9", "b": "S12"}, {"id": "e18", "a": "S10", "b": "S13"}, {"id": "e19", "a": "S11", "b": "S13"}, {"id": "e20", "a": "S12", "b": "S13"}, {"id": "e21", "a": "S13", "b": "S14"}, {"id": "e22", "a": "S13", "b": "S15"}, {"id": "e23", "a": "S13", "b": "S16"}, {"id": "e24", "a": "S14", "b": "S17"}, {"id": "e25", "a": "S15", "b": "S18"}, {"id": "e26", "a": "S16", "b": "S19"}, {"id": "e27", "a": "S17", "b": "S20"}, {"id": "e28", "a": "S17", "b": "S21"}, {"id": "e29", "a": "S18", "b": "S20"}, {"id": "e30", "a": "S18", "b": "S22"}, {"id": "e31", "a": "S19", "b": "S21"}, {"id": "e32", "a": "S19", "b": "S22"}, {"id": "e33", "a": "S20", "b": "S23"}, {"id": "e34", "a": "S21", "b": "S24"}, {"id": "e35", "a": "S22", "b": "S25"}, {"id": "e36", "a": "S23", "b": "S26"}, {"id": "e37", "a": "S24", "b": "S26"}, {"id": "e38", "a": "S25", "b": "S26"}, {"id": "e39", "a": "S26", "b": "S27"}, {"id": "e40", "a": "S26", "b": "S28"}, {"id": "e41", "a": "S26", "b": "S29"}, {"id": "e42", "a": "S27", "b": "S30"}, {"id": "e43", "a": "S27", "b": "S31"}, {"id": "e44", "a": "S27", "b": "S32"}, {"id": "e45", "a": "S28", "b": "S33"}, {"id": "e46", "a": "S28", "b": "S31"}, {"id": "e47", "a": "S28", "b": "S34"}, {"id": "e48", "a": "S29", "b": "S33"}, {"id": "e49", "a": "S29", "b": "S30"}, {"id": "e50", "a": "S29", "b": "S35"}, {"id": "e51", "a": "S30", "b": "S36"}, {"id": "e52", "a": "S31", "b": "S36"}, {"id": "e53", "a": "S32", "b": "S36"}, {"id": "e54", "a": "S33", "b": "S36"}, {"id": "e55", "a": "S34", "b": "S36"}, {"id": "e56", "a": "S35", "b": "S36"}, {"id": "e57", "a": "S36", "b": "S37"}, {"id": "e58", "a": "S36", "b": "S38"}, {"id": "e59", "a": "S36", "b": "S39"}], "steps": [{"show": [], "hl": [], "hn": {"S0": "start", "S36": "goal"}, "text": "The state graph. Each vertex S0 to S39 is an allowed state. Each edge is one legal boat trip. Start at S0 and reach the goal S36. The path below is a shortest path."}, {"show": ["e3"], "hl": ["e3"], "hn": {"S0": "start", "S36": "goal", "S4": "cur"}, "text": "Crossing 1. first bank: H3 W1 W2 W3 | second bank: H1 H2 | boat on the second bank."}, {"show": ["e3", "e9"], "hl": ["e9"], "hn": {"S0": "start", "S36": "goal", "S10": "cur"}, "text": "Crossing 2. first bank: H1 H3 W1 W2 W3 | second bank: H2 | boat on the first bank."}, {"show": ["e3", "e9", "e18"], "hl": ["e18"], "hn": {"S0": "start", "S36": "goal", "S13": "cur"}, "text": "Crossing 3. first bank: W1 W2 W3 | second bank: H1 H2 H3 | boat on the second bank."}, {"show": ["e3", "e9", "e18", "e21"], "hl": ["e21"], "hn": {"S0": "start", "S36": "goal", "S14": "cur"}, "text": "Crossing 4. first bank: H1 W1 W2 W3 | second bank: H2 H3 | boat on the first bank."}, {"show": ["e3", "e9", "e18", "e21", "e24"], "hl": ["e24"], "hn": {"S0": "start", "S36": "goal", "S17": "cur"}, "text": "Crossing 5. first bank: H1 W1 | second bank: H2 H3 W2 W3 | boat on the second bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27"], "hl": ["e27"], "hn": {"S0": "start", "S36": "goal", "S20": "cur"}, "text": "Crossing 6. first bank: H1 H2 W1 W2 | second bank: H3 W3 | boat on the first bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33"], "hl": ["e33"], "hn": {"S0": "start", "S36": "goal", "S23": "cur"}, "text": "Crossing 7. first bank: H1 H2 | second bank: H3 W1 W2 W3 | boat on the second bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33", "e36"], "hl": ["e36"], "hn": {"S0": "start", "S36": "goal", "S26": "cur"}, "text": "Crossing 8. first bank: H1 H2 H3 | second bank: W1 W2 W3 | boat on the first bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33", "e36", "e39"], "hl": ["e39"], "hn": {"S0": "start", "S36": "goal", "S27": "cur"}, "text": "Crossing 9. first bank: H3 | second bank: H1 H2 W1 W2 W3 | boat on the second bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33", "e36", "e39", "e42"], "hl": ["e42"], "hn": {"S0": "start", "S36": "goal", "S30": "cur"}, "text": "Crossing 10. first bank: H1 H3 | second bank: H2 W1 W2 W3 | boat on the first bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33", "e36", "e39", "e42", "e51"], "hl": ["e51"], "hn": {"S0": "start", "S36": "cur"}, "text": "Crossing 11. first bank: (nothing) | second bank: H1 H2 H3 W1 W2 W3 | boat on the second bank."}, {"show": ["e3", "e9", "e18", "e21", "e24", "e27", "e33", "e36", "e39", "e42", "e51"], "hl": [], "hn": {"S36": "goal"}, "text": "Goal reached in 11 crossings. This is the shortest path, because breadth-first search finds the fewest moves."}]};
+})();
+
+/* PP 4 state graph (generated) */
+(function () { window.VIZ_CONFIGS['pp4-graph'] = {"kind": "graph", "label": "PP 4: state graph (water jugs)", "w": 900, "h": 380, "r": 14, "nodes": [{"id": "S0", "x": 60, "y": 190, "label": "0,0", "sub": ""}, {"id": "S1", "x": 171, "y": 115, "label": "0,5", "sub": ""}, {"id": "S2", "x": 171, "y": 265, "label": "3,0", "sub": ""}, {"id": "S3", "x": 283, "y": 90, "label": "0,3", "sub": ""}, {"id": "S4", "x": 283, "y": 190, "label": "3,2", "sub": ""}, {"id": "S5", "x": 283, "y": 290, "label": "3,5", "sub": ""}, {"id": "S6", "x": 394, "y": 115, "label": "0,2", "sub": ""}, {"id": "S7", "x": 394, "y": 265, "label": "3,3", "sub": ""}, {"id": "S8", "x": 506, "y": 115, "label": "1,5", "sub": ""}, {"id": "S9", "x": 506, "y": 265, "label": "2,0", "sub": ""}, {"id": "S10", "x": 617, "y": 115, "label": "1,0", "sub": ""}, {"id": "S11", "x": 617, "y": 265, "label": "2,5", "sub": ""}, {"id": "S12", "x": 729, "y": 115, "label": "0,1", "sub": ""}, {"id": "S13", "x": 729, "y": 265, "label": "3,4", "sub": ""}, {"id": "S14", "x": 840, "y": 115, "label": "0,4", "sub": ""}, {"id": "S15", "x": 840, "y": 265, "label": "3,1", "sub": ""}], "edges": [{"id": "a0", "a": "S0", "b": "S2", "dir": true}, {"id": "a1", "a": "S0", "b": "S1", "dir": true}, {"id": "a2", "a": "S2", "b": "S5", "dir": true}, {"id": "a3", "a": "S2", "b": "S0", "dir": true}, {"id": "a4", "a": "S2", "b": "S3", "dir": true}, {"id": "a5", "a": "S1", "b": "S5", "dir": true}, {"id": "a6", "a": "S1", "b": "S0", "dir": true}, {"id": "a7", "a": "S1", "b": "S4", "dir": true}, {"id": "a8", "a": "S5", "b": "S1", "dir": true}, {"id": "a9", "a": "S5", "b": "S2", "dir": true}, {"id": "a10", "a": "S3", "b": "S7", "dir": true}, {"id": "a11", "a": "S3", "b": "S1", "dir": true}, {"id": "a12", "a": "S3", "b": "S0", "dir": true}, {"id": "a13", "a": "S3", "b": "S2", "dir": true}, {"id": "a14", "a": "S4", "b": "S5", "dir": true}, {"id": "a15", "a": "S4", "b": "S6", "dir": true}, {"id": "a16", "a": "S4", "b": "S2", "dir": true}, {"id": "a17", "a": "S4", "b": "S1", "dir": true}, {"id": "a18", "a": "S7", "b": "S5", "dir": true}, {"id": "a19", "a": "S7", "b": "S3", "dir": true}, {"id": "a20", "a": "S7", "b": "S2", "dir": true}, {"id": "a21", "a": "S7", "b": "S8", "dir": true}, {"id": "a22", "a": "S6", "b": "S4", "dir": true}, {"id": "a23", "a": "S6", "b": "S1", "dir": true}, {"id": "a24", "a": "S6", "b": "S0", "dir": true}, {"id": "a25", "a": "S6", "b": "S9", "dir": true}, {"id": "a26", "a": "S8", "b": "S5", "dir": true}, {"id": "a27", "a": "S8", "b": "S1", "dir": true}, {"id": "a28", "a": "S8", "b": "S10", "dir": true}, {"id": "a29", "a": "S8", "b": "S7", "dir": true}, {"id": "a30", "a": "S9", "b": "S2", "dir": true}, {"id": "a31", "a": "S9", "b": "S11", "dir": true}, {"id": "a32", "a": "S9", "b": "S0", "dir": true}, {"id": "a33", "a": "S9", "b": "S6", "dir": true}, {"id": "a34", "a": "S10", "b": "S2", "dir": true}, {"id": "a35", "a": "S10", "b": "S8", "dir": true}, {"id": "a36", "a": "S10", "b": "S0", "dir": true}, {"id": "a37", "a": "S10", "b": "S12", "dir": true}, {"id": "a38", "a": "S11", "b": "S5", "dir": true}, {"id": "a39", "a": "S11", "b": "S1", "dir": true}, {"id": "a40", "a": "S11", "b": "S9", "dir": true}, {"id": "a41", "a": "S11", "b": "S13", "dir": true}, {"id": "a42", "a": "S12", "b": "S15", "dir": true}, {"id": "a43", "a": "S12", "b": "S1", "dir": true}, {"id": "a44", "a": "S12", "b": "S0", "dir": true}, {"id": "a45", "a": "S12", "b": "S10", "dir": true}, {"id": "a46", "a": "S13", "b": "S5", "dir": true}, {"id": "a47", "a": "S13", "b": "S14", "dir": true}, {"id": "a48", "a": "S13", "b": "S2", "dir": true}, {"id": "a49", "a": "S13", "b": "S11", "dir": true}, {"id": "a50", "a": "S15", "b": "S5", "dir": true}, {"id": "a51", "a": "S15", "b": "S12", "dir": true}, {"id": "a52", "a": "S15", "b": "S2", "dir": true}, {"id": "a53", "a": "S15", "b": "S14", "dir": true}, {"id": "a54", "a": "S14", "b": "S13", "dir": true}, {"id": "a55", "a": "S14", "b": "S1", "dir": true}, {"id": "a56", "a": "S14", "b": "S0", "dir": true}, {"id": "a57", "a": "S14", "b": "S15", "dir": true}], "steps": [{"show": [], "hl": [], "hn": {"S0": "start", "S8": "goal"}, "text": "The state graph. A state is (a, b): a gallons in the 3-gallon jug and b gallons in the 5-gallon jug. Each arc is one allowed action. The start is (0, 0). The goal is any state with 1 gallon in the 3-gallon jug, such as (1, 5)."}, {"show": ["a0"], "hl": ["a0"], "hn": {"S0": "start", "S2": "cur"}, "text": "Step 1: fill 3. Now the 3-gallon jug has 3 and the 5-gallon jug has 0."}, {"show": ["a0", "a4"], "hl": ["a4"], "hn": {"S0": "start", "S3": "cur"}, "text": "Step 2: pour 3 into 5. Now the 3-gallon jug has 0 and the 5-gallon jug has 3."}, {"show": ["a0", "a4", "a10"], "hl": ["a10"], "hn": {"S0": "start", "S7": "cur"}, "text": "Step 3: fill 3. Now the 3-gallon jug has 3 and the 5-gallon jug has 3."}, {"show": ["a0", "a4", "a10", "a21"], "hl": ["a21"], "hn": {"S0": "start", "S8": "cur"}, "text": "Step 4: pour 3 into 5. Now the 3-gallon jug has 1 and the 5-gallon jug has 5."}, {"show": ["a0", "a4", "a10", "a21"], "hl": [], "hn": {"S8": "goal"}, "text": "Goal: (1, 5). The 3-gallon jug holds exactly 1 gallon. The path has 4 arcs, and breadth-first search gives the shortest path."}]}; })();
+
+/* ================= Chapter 1 theory figures (not covered in Sections 1 and 2) ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+
+  C['th-iso'] = { kind: 'graph', label: 'Isomorphism: two paths with different labels', w: 640, h: 220, r: 16,
+    nodes: [
+      { id: 'a', x: 50, y: 90, label: 'a' }, { id: 'b', x: 150, y: 90, label: 'b' },
+      { id: 'c', x: 250, y: 90, label: 'c' }, { id: 'd', x: 350, y: 90, label: 'd' },
+      { id: 'A', x: 380, y: 90, label: 'A' }, { id: 'B', x: 480, y: 90, label: 'B' },
+      { id: 'C', x: 580, y: 90, label: 'C' }, { id: 'D', x: 680, y: 90, label: 'D' }
+    ],
+    edges: [
+      { id: 'ab', a: 'a', b: 'b' }, { id: 'bc', a: 'b', b: 'c' }, { id: 'cd', a: 'c', b: 'd' },
+      { id: 'AC', a: 'A', b: 'C' }, { id: 'CB', a: 'C', b: 'B' }, { id: 'BD', a: 'B', b: 'D' }
+    ],
+    steps: [
+      { show: [], hl: [], hn: {}, text: 'Two graphs with 4 vertices each. The labels are different, but the shape may be the same.' },
+      { show: ['ab', 'bc', 'cd'], hl: [], hn: {}, text: 'Left graph: a path a, b, c, d. Its edges are ab, bc and cd.' },
+      { show: ['AC', 'CB', 'BD'], hl: [], hn: {}, text: 'Right graph: a path A, C, B, D. Its edges are AC, CB and BD.' },
+      { show: ['AC', 'CB', 'BD', 'ab', 'bc', 'cd'], hl: ['ab', 'bc', 'cd'], hn: {}, tag: { a: 'a to A', b: 'b to C', c: 'c to B', d: 'd to D', A: '', C: '', B: '', D: '' }, text: 'Pair the vertices: a with A, b with C, c with B, d with D. Each edge of the left graph now matches an edge of the right graph: ab with AC, bc with CB, cd with BD.' },
+      { show: ['AC', 'CB', 'BD', 'ab', 'bc', 'cd'], hl: [], hn: {}, text: 'The pairing keeps adjacency, so the two graphs are <b>isomorphic</b>. Labels do not matter, only which vertices are joined.' }
+    ]
+  };
+
+  C['th-comp'] = { kind: 'graph', label: 'Components of a disconnected graph', w: 640, h: 220, r: 16,
+    nodes: [
+      { id: 'p', x: 90, y: 60, label: 'p' }, { id: 'q', x: 40, y: 150, label: 'q' }, { id: 'r', x: 140, y: 150, label: 'r' },
+      { id: 's', x: 300, y: 80, label: 's' }, { id: 't', x: 380, y: 80, label: 't' },
+      { id: 'u', x: 530, y: 110, label: 'u' }
+    ],
+    edges: [
+      { id: 'pq', a: 'p', b: 'q' }, { id: 'qr', a: 'q', b: 'r' }, { id: 'pr', a: 'p', b: 'r' },
+      { id: 'st', a: 's', b: 't' }
+    ],
+    steps: [
+      { show: [], hl: [], hn: {}, text: 'A graph G with three pieces. There is no path between pieces.' },
+      { show: ['pq', 'qr', 'pr'], hl: ['pq', 'qr', 'pr'], hn: { p: 'c1', q: 'c1', r: 'c1' }, text: 'Piece 1: a triangle. Every two of p, q, r are joined, so this piece is <b>connected</b>.' },
+      { show: ['pq', 'qr', 'pr', 'st'], hl: ['st'], hn: { p: 'c1', q: 'c1', r: 'c1', s: 'c2', t: 'c2' }, text: 'Piece 2: the edge st. It is connected too, and it is a separate piece from the triangle.' },
+      { show: ['pq', 'qr', 'pr', 'st'], hl: [], hn: { p: 'c1', q: 'c1', r: 'c1', s: 'c2', t: 'c2', u: 'c2' }, text: 'Piece 3: the single vertex u. A single vertex is also connected, so it is a piece of its own.' },
+      { show: ['pq', 'qr', 'pr', 'st'], hl: [], hn: { p: 'c1', q: 'c1', r: 'c1', s: 'c2', t: 'c2', u: 'c2' }, text: 'Each connected piece is a <b>component</b>. G has three components.' }
+    ]
+  };
+
+  C['th-del'] = { kind: 'graph', label: 'Deleting an edge and deleting a vertex', w: 640, h: 240, r: 16,
+    nodes: [
+      { id: 'a', x: 60, y: 40, label: 'a' }, { id: 'b', x: 200, y: 40, label: 'b' },
+      { id: 'c', x: 200, y: 180, label: 'c' }, { id: 'd', x: 60, y: 180, label: 'd' },
+      { id: 'a2', x: 360, y: 40, label: 'a' }, { id: 'b2', x: 500, y: 40, label: 'b' },
+      { id: 'c2', x: 500, y: 180, label: 'c' }, { id: 'd2', x: 360, y: 180, label: 'd' }
+    ],
+    edges: [
+      { id: 'ab', a: 'a', b: 'b' }, { id: 'bc', a: 'b', b: 'c' }, { id: 'cd', a: 'c', b: 'd' }, { id: 'da', a: 'd', b: 'a' },
+      { id: 'ac', a: 'a', b: 'c' },
+      { id: 'ab2', a: 'a2', b: 'b2' }, { id: 'bc2', a: 'b2', b: 'c2' }, { id: 'cd2', a: 'c2', b: 'd2' }, { id: 'da2', a: 'd2', b: 'a2' }
+    ],
+    steps: [
+      { show: ['ab', 'bc', 'cd', 'da', 'ac'], hl: [], hn: {}, text: 'The graph G on vertices a, b, c, d. Its edges are ab, bc, cd, da and ac.' },
+      { show: ['ab', 'bc', 'cd', 'da'], hl: [], hn: {}, text: '<b>G - ac</b>: delete the edge ac only. All four vertices stay. The result has 4 edges.' },
+      { show: ['ab2', 'bc2', 'cd2', 'da2'], hl: [], hn: {}, text: 'Right: the graph G - ac. It has the same four vertices and the four edges that remain.' }
+    ]
+  };
+
+  C['th-con'] = { kind: 'graph', label: 'Contracting an edge', w: 640, h: 240, r: 16,
+    nodes: [
+      { id: 'a', x: 60, y: 40, label: 'a' }, { id: 'b', x: 200, y: 40, label: 'b' },
+      { id: 'c', x: 200, y: 180, label: 'c' }, { id: 'd', x: 60, y: 180, label: 'd' },
+      { id: 'x', x: 460, y: 110, label: 'a=c', sub: 'from a and c' }, { id: 'b2', x: 340, y: 40, label: 'b' }, { id: 'd2', x: 340, y: 180, label: 'd' }
+    ],
+    edges: [
+      { id: 'ab', a: 'a', b: 'b' }, { id: 'bc', a: 'b', b: 'c' }, { id: 'cd', a: 'c', b: 'd' }, { id: 'da', a: 'd', b: 'a' },
+      { id: 'ac', a: 'a', b: 'c' },
+      { id: 'xb1', a: 'b2', b: 'x' }, { id: 'xb2', a: 'b2', b: 'x', off: 14 }, { id: 'xd1', a: 'd2', b: 'x' }, { id: 'xd2', a: 'd2', b: 'x', off: 14 }
+    ],
+    steps: [
+      { show: ['ab', 'bc', 'cd', 'da', 'ac'], hl: ['ac'], hn: {}, text: 'Left: G. The edge ac joins a and c. We contract it.' },
+      { show: ['xb1', 'xb2', 'xd1', 'xd2'], hl: [], hn: {}, text: 'Right: G \\ ac. The edge ac is removed, and its ends a and c become one vertex, shown as a=c.' },
+      { show: ['xb1', 'xb2', 'xd1', 'xd2'], hl: ['xb1', 'xb2'], hn: {}, text: 'The edges ab and bc both join b to the new vertex, so they become <b>multiple edges</b>. The same happens for cd and da.' }
+    ]
+  };
+
+  C['th-mat'] = { kind: 'graph', label: 'Labelled edges for the matrices', w: 360, h: 240, r: 16,
+    nodes: [
+      { id: '1', x: 70, y: 60, label: '1' }, { id: '2', x: 220, y: 60, label: '2' },
+      { id: '3', x: 140, y: 180, label: '3' }, { id: '4', x: 300, y: 180, label: '4' }
+    ],
+    edges: [
+      { id: 'e1', a: '1', b: '2', label: 'e1' }, { id: 'e2', a: '2', b: '3', label: 'e2' },
+      { id: 'e3', a: '3', b: '1', label: 'e3' }, { id: 'e4', a: '3', b: '4', label: 'e4' }
+    ],
+    steps: [
+      { show: [], hl: [], hn: {}, text: 'Number the vertices 1, 2, 3, 4 and name the edges e1, e2, e3, e4.' },
+      { show: ['e1', 'e2', 'e3', 'e4'], hl: [], hn: {}, text: 'The adjacency matrix counts edges between vertex pairs. The incidence matrix marks which vertex is on which edge. Both are written below.' }
+    ]
+  };
+
+  C['th-bip'] = { kind: 'graph', label: 'Complete bipartite graph K(2,3)', w: 420, h: 300, r: 16,
+    nodes: [
+      { id: 'a1', x: 90, y: 90, label: 'a1' }, { id: 'a2', x: 90, y: 220, label: 'a2' },
+      { id: 'b1', x: 330, y: 50, label: 'b1' }, { id: 'b2', x: 330, y: 150, label: 'b2' }, { id: 'b3', x: 330, y: 250, label: 'b3' }
+    ],
+    edges: [
+      { id: 'a1b1', a: 'a1', b: 'b1' }, { id: 'a1b2', a: 'a1', b: 'b2' }, { id: 'a1b3', a: 'a1', b: 'b3' },
+      { id: 'a2b1', a: 'a2', b: 'b1' }, { id: 'a2b2', a: 'a2', b: 'b2' }, { id: 'a2b3', a: 'a2', b: 'b3' }
+    ],
+    steps: [
+      { show: [], hl: [], hn: { a1: 'c1', a2: 'c1', b1: 'c2', b2: 'c2', b3: 'c2' }, text: 'Two sets: A = {a1, a2} in green and B = {b1, b2, b3} in blue. Every edge must join A to B.' },
+      { show: ['a1b1', 'a1b2', 'a1b3'], hl: ['a1b1', 'a1b2', 'a1b3'], hn: { a1: 'c1', a2: 'c1', b1: 'c2', b2: 'c2', b3: 'c2' }, text: 'a1 is joined to every vertex of B. That gives 3 edges.' },
+      { show: ['a1b1', 'a1b2', 'a1b3', 'a2b1', 'a2b2', 'a2b3'], hl: ['a2b1', 'a2b2', 'a2b3'], hn: { a1: 'c1', a2: 'c1', b1: 'c2', b2: 'c2', b3: 'c2' }, text: 'a2 is joined to every vertex of B too. Now there are 6 edges, which is 2 times 3.' }
+    ]
+  };
+})();
+
+/* ================= Pending Chapter 1 exercises: figures ================= */
+(function () {
+  var C = window.VIZ_CONFIGS;
+  var K33E = ['ux', 'uy', 'uz', 'vx', 'vy', 'vz', 'wx', 'wy', 'wz'];
+  C['ex117-ge'] = { kind: 'graph', label: 'Exercise 1.17: G and G - e', w: 320, h: 230, r: 14,
+    nodes: [
+      { id: 'u', x: 50, y: 40, label: 'u' }, { id: 'v', x: 160, y: 40, label: 'v' }, { id: 'w', x: 270, y: 40, label: 'w' },
+      { id: 'x', x: 50, y: 190, label: 'x' }, { id: 'y', x: 160, y: 190, label: 'y' }, { id: 'z', x: 270, y: 190, label: 'z' }
+    ],
+    edges: K33E.map(function (e) { return { id: e, a: e[0], b: e[1] }; }),
+    steps: [
+      { show: K33E, hl: ['ux'], hn: {}, text: 'G is the graph of Figure 1.3. Its nine edges join {u, v, w} to {x, y, z}. The edge e = ux is highlighted.' },
+      { show: K33E.filter(function (e) { return e !== 'ux'; }), hl: [], hn: {}, text: 'G - e: delete ux. All six vertices stay. The graph now has eight edges.' }
+    ] };
+  C['ex117-con'] = { kind: 'graph', label: 'Exercise 1.17: G \\ e', w: 320, h: 230, r: 14,
+    nodes: [
+      { id: 'X', x: 50, y: 110, label: 'X', sub: 'u and x' }, { id: 'v', x: 160, y: 40, label: 'v' }, { id: 'w', x: 270, y: 40, label: 'w' },
+      { id: 'y', x: 160, y: 190, label: 'y' }, { id: 'z', x: 270, y: 190, label: 'z' }
+    ],
+    edges: [
+      { id: 'Xy', a: 'X', b: 'y' }, { id: 'Xz', a: 'X', b: 'z' }, { id: 'Xv', a: 'X', b: 'v' }, { id: 'Xw', a: 'X', b: 'w' },
+      { id: 'vy', a: 'v', b: 'y' }, { id: 'vz', a: 'v', b: 'z' }, { id: 'wy', a: 'w', b: 'y' }, { id: 'wz', a: 'w', b: 'z' }
+    ],
+    steps: [
+      { show: ['Xy', 'Xz', 'Xv', 'Xw', 'vy', 'vz', 'wy', 'wz'], hl: ['Xy', 'Xz', 'Xv', 'Xw'], hn: { X: 'c1' }, text: 'G \\ e: u and x are merged into one vertex X. The edges at u (uy, uz) and at x (vx, wx) now leave X.' }
+    ] };
+  C['ex123'] = { kind: 'graph', label: 'Exercise 1.23: the graph from the incidence matrix', w: 320, h: 260, r: 14,
+    nodes: [
+      { id: 'v1', x: 50, y: 50, label: 'v1' }, { id: 'v2', x: 200, y: 50, label: 'v2' }, { id: 'v3', x: 300, y: 50, label: 'v3' },
+      { id: 'v4', x: 50, y: 210, label: 'v4' }, { id: 'v5', x: 200, y: 210, label: 'v5' }
+    ],
+    edges: [
+      { id: 'e1', a: 'v4', b: 'v5' }, { id: 'e2', a: 'v2', b: 'v5' }, { id: 'e3', a: 'v1', b: 'v4' }, { id: 'e4', a: 'v1', b: 'v2' },
+      { id: 'e5', a: 'v1', b: 'v4', off: 14 }, { id: 'e6', a: 'v1', b: 'v5' }, { id: 'e7', a: 'v1', b: 'v4', off: 28 }, { id: 'e8', a: 'v2', b: 'v3' }
+    ],
+    steps: [
+      { show: ['e1', 'e2', 'e4', 'e6', 'e8'], hl: [], hn: {}, text: 'Each column of the matrix has exactly two 1s, so each column is one edge. Single edges: e1 = v4v5, e2 = v2v5, e4 = v1v2, e6 = v1v5, e8 = v2v3.' },
+      { show: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8'], hl: ['e3', 'e5', 'e7'], hn: {}, text: 'Columns 3, 5 and 7 each have 1s in rows 1 and 4. So v1 and v4 are joined by three edges, e3, e5 and e7.' }
+    ] };
 })();

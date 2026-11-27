@@ -22,7 +22,7 @@
 
   <header>
     <h1>Section 2: Degrees, paths and distance</h1>
-    <p class="muted">Outline problems PP 5 to 16. Hints are on page 4 of the outline.</p>
+    <p class="muted">Outline problems <a class="goto" data-goto="pp5">PP 5</a> to 16. Hints are on page 4 of the outline.</p>
     <p>This page does not need the book. Every definition you need is written here.</p>
     <p>Each idea has a background, then the theory, then a picture. Press Next step and Previous step to move through each picture.</p>
   </header>
@@ -119,7 +119,7 @@
       <details class="background"><summary>Background: how these proofs work</summary><div><p>Most proofs in this section use one of four tools.</p><p><b>Pigeonhole:</b> count objects and boxes. If there are more objects than boxes, one box holds two objects.</p><p><b>Extremal choice:</b> pick the largest or smallest thing, such as a longest path. Then look at its neighbours.</p><p><b>Parity:</b> check whether a number is odd or even.</p><ul class="points"><li><b>Contradiction:</b> assume the claim is false.</li><li>Follow the steps.</li><li>If you reach something impossible, the claim is true.</li></ul></div></details>
       <ul class="points">
         <li><strong>Pigeonhole.</strong> If there are more objects than boxes, some box holds two. Used in PP 8.</li>
-        <li><strong>Extremal choice.</strong> Choose the longest path, or the vertex of largest degree. Then look at its neighbours. Used in PP 13 and PP 14.</li>
+        <li><strong>Extremal choice.</strong> Choose the longest path, or the vertex of largest degree. Then look at its neighbours. Used in <a class="goto" data-goto="pp13">PP 13</a> and PP 14.</li>
         <li><strong>Parity.</strong> A sum that must be even can rule out some combinations. Used in PP 7.</li>
       </ul>
       <p class="uses"><strong>Used in:</strong> <a data-goto="pp7"></a>, <a data-goto="pp8"></a>, <a data-goto="pp13"></a>, <a data-goto="pp14"></a></p>
@@ -159,7 +159,7 @@
       <div class="statement"><ul class="points"><li>At a party of n people, some pairs shake hands.</li><li>Nobody shakes their own hand.</li><li>Show that two people shook the same number of hands.</li></ul></div>
       <details class="solution" open><summary>Solution</summary><div>
         <ul class="points"><li>Draw a graph.</li><li>Each person is a vertex.</li><li>Each handshake is an edge.</li><li>The number of hands a person shook is that vertex's degree.</li></ul>
-        <p>Exercise 2.2 applies. So two people have the same degree.</p>
+        <p><a class="goto" data-goto="q5">Exercise 2.2</a> applies. So two people have the same degree.</p>
       </div></details>
     </article>
 
@@ -167,7 +167,7 @@
       <div class="item-head"><h3>Exercise 2.4: an odd vertex has an odd partner</h3><span class="ref">van Steen Q21</span></div>
       <div class="statement"><ul class="points"><li>Let u be a vertex of odd degree in a connected graph G.</li><li>Prove that there is a path from u to another vertex v.</li><li>Vertex v also has odd degree.</li></ul></div>
       <details class="solution" open><summary>Solution</summary><div>
-        <p>The number of odd-degree vertices is even. See Concept 2.1.</p>
+        <p>The number of odd-degree vertices is even. See <a class="goto" data-goto="c21">Concept 2.1</a>.</p>
         <ul class="points"><li>u is one odd-degree vertex.</li><li>So there must be at least one more.</li><li>Call it v.</li></ul>
         <p>G is connected. So there is a path from u to v.</p>
       </div></details>
@@ -217,7 +217,7 @@
     </article>
 
     <article class="item" id="pp6">
-      <div class="item-head"><h3>PP 6: Twelve edges and six vertices of degree 3</h3><span class="ref">Outline p. 4</span></div>
+      <div class="item-head"><h3><a class="goto" data-goto="pp6">PP 6</a>: Twelve edges and six vertices of degree 3</h3><span class="ref">Outline p. 4</span></div>
       <div class="statement"><p><strong>Problem.</strong> A graph G has 12 edges. It has six vertices of degree 3, and every other vertex has degree less than 3.</p><p><strong>Question.</strong> What is the least number of vertices G can have?</p></div>
       <details class="solution" open><summary>Solution: 9 vertices</summary><div>
         <p><strong>Lower bound.</strong> The degree sum is:</p><div class="math">$$2\times 12=24$$</div><p></p>
@@ -242,7 +242,7 @@
     <article class="item" id="pp8">
       <div class="item-head"><h3>PP 8: Two vertices of the same degree</h3><span class="ref">Outline p. 4</span></div>
       <div class="statement"><p><strong>Problem.</strong> Consider graphs with n at least 2 vertices.</p><p><strong>Question.</strong></p><ul class="points"><li>(a) Prove that every such graph has two vertices of the same degree.</li><li>(b) Show that (a) fails for multigraphs.</li><li>(c) For each n at least 2, find a graph with exactly one pair of vertices of equal degree.</li></ul></div>
-      <details class="solution" open><summary>(a) Proof</summary><div><ul class="points"><li>This is Exercise 2.2.</li><li>The degrees lie in the set 0, ..., n-1.</li><li>If all degrees differed, they would be exactly 0, ..., n-1.</li><li>Then the vertex of degree n-1 would touch the vertex of degree 0.</li><li>That is a contradiction.</li></ul></div></details>
+      <details class="solution" open><summary>(a) Proof</summary><div><ul class="points"><li>This is <a class="goto" data-goto="q5">Exercise 2.2</a>.</li><li>The degrees lie in the set 0, ..., n-1.</li><li>If all degrees differed, they would be exactly 0, ..., n-1.</li><li>Then the vertex of degree n-1 would touch the vertex of degree 0.</li><li>That is a contradiction.</li></ul></div></details>
       <details class="solution" open><summary>(b) A multigraph counterexample</summary><div><ul class="points"><li>Take three vertices 1, 2 and 3.</li><li>Draw one edge from 1 to 2.</li><li>Draw two edges from 2 to 3.</li></ul><p>The degrees are 1, 3 and 2. All three are different.</p></div></details>
       <details class="solution" open><summary>(c) A graph with exactly one repeated pair</summary><div>
         <p>Label the vertices 1 to n. Join i and j when i is not j and i + j is greater than n.</p>
@@ -377,7 +377,7 @@
   </section>
 
   <footer class="end">
-    <ul class="points"><li>Section 2 of 14.</li><li>Outline problems PP 5 to 16.</li><li>Exercises Q4, Q5, Q6, Q21 and Q22 are restated from van Steen's problem set.</li></ul>
+    <ul class="points"><li>Section 2 of 14.</li><li>Outline problems <a class="goto" data-goto="pp5">PP 5</a> to 16.</li><li>Exercises Q4, Q5, Q6, Q21 and Q22 are restated from van Steen's problem set.</li></ul>
   </footer>
 
   <nav class="section-nav" id="section-nav" aria-label="Section navigation"></nav>

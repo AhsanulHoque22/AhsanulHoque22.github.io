@@ -262,3 +262,42 @@ article.is-done { background: var(--paper); }
 .nav-menu a:hover, .nav-menu a:focus-visible { background: var(--accent-light); color: var(--ink); }
 
 .progress-go { margin: 4px 0 12px; }
+
+/* doubt cites: a small D-number beside a line; hover shows the question (rule N26) */
+.doubt-cite { position: relative; display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 0.78em; font-weight: 600; line-height: 1.5; text-decoration: none; vertical-align: middle; }
+.doubt-cite:hover, .doubt-cite:focus-visible { background: var(--ink); color: var(--paper); }
+.doubt-cite::after { content: attr(data-tip); position: absolute; left: 0; bottom: 130%; width: 260px; max-width: 70vw; padding: 8px 10px; background: var(--ink); color: var(--paper); font-weight: 400; font-size: var(--step-small); line-height: 1.4; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 160ms ease-out; z-index: 50; }
+.doubt-cite:hover::after, .doubt-cite:focus-visible::after { opacity: 1; }
+
+/* ---------- stack figure (cubes) ---------- */
+.stack-wrap { width: 100%; overflow-x: auto; }
+.stack-table { border-collapse: collapse; margin: 0 auto; font-size: var(--step-small); }
+.stack-table th, .stack-table td { padding: 8px 12px; border: 2px solid var(--ink); text-align: center; min-width: 74px; }
+.stack-table th { background: var(--paper); font-weight: 600; }
+.stack-table tr.hidden, .stack-table tr.stack-check.hidden { display: none; }
+.stack-cell { display: inline-block; min-width: 34px; padding: 4px 6px; color: #ffffff; font-weight: 600; }
+.stack-check td { font-weight: 600; color: var(--accent); }
+
+.book-fig { display: block; max-width: 100%; height: auto; margin: 12px auto 18px; background: #ffffff; padding: 8px; }
+
+.swatch { display: inline-block; padding: 0 6px; color: #ffffff; font-weight: 600; }
+
+/* book colours for the four-cube figures */
+.viz-svg .node.colR { fill: #9a4a2e; stroke: #9a4a2e; }
+.viz-svg .node.colB { fill: #2f4f6f; stroke: #2f4f6f; }
+.viz-svg .node.colG { fill: #4f6238; stroke: #4f6238; }
+.viz-svg .node.colY { fill: #c9a227; stroke: #c9a227; }
+.viz-svg .node.colY + text, .viz-svg .lbl.onaccent { fill: #ffffff; }
+.viz-svg .edge-label { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.viz-svg .edge-label.hidden { display: none; }
+
+/* study material index (rule N29) */
+.index-list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.index-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 600; }
+a.index-card:hover { background: var(--accent-light); }
+.index-card.disabled { opacity: 0.5; border-style: dotted; }
+.index-card .card-state { font-weight: 400; font-size: var(--step-small); }
+
+/* book definitions beside the explanation (rule N29) */
+.book-def { border-left: 4px solid var(--accent); background: var(--paper); padding: 10px 14px; margin: 10px 0; }
+.book-def p { margin: 0; }

@@ -74,6 +74,17 @@
     var N = {};
     cfg.nodes.forEach(function (n) { N[n.id] = n; });
     var E = cfg.edges.map(function (e) { return drawEdge(gE, e, N, cfg); });
+    var gLab = el('g', {}, svg);
+    var EL = cfg.edges.map(function (e) {
+      if (!e.label) return null;
+      var A = N[e.a], B = N[e.b];
+      var x = (A.x + B.x) / 2, y = (A.y + B.y) / 2 - 8;
+      if (e.loop) { x = A.x; y = A.y - 80; }
+      if (e.off) { var dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy); x += (-dy / L) * e.off * 1.5; y += (dx / L) * e.off * 1.5; }
+      var t = el('text', { x: x, y: y, class: 'edge-label', 'text-anchor': 'middle' }, gLab);
+      t.textContent = e.label;
+      return t;
+    });
     var NE = {};
     cfg.nodes.forEach(function (n) { NE[n.id] = drawNode(gN, n); });
 
@@ -82,15 +93,17 @@
         var shown = step.show.indexOf(e.id) >= 0;
         var hl = step.hl.indexOf(e.id) >= 0;
         var cand = (step.cand || []).indexOf(e.id) >= 0;
-        var cls = 'edge' + (e.dash ? ' dashed' : '') + (e.group ? ' ' + e.group : '') +
+        var dotted = (e.dash || (step.dotted || []).indexOf(e.id) >= 0);
+        var cls = 'edge' + (dotted ? ' dashed' : '') + (e.group ? ' ' + e.group : '') +
                   (hl ? ' hl' : '') + (cand ? ' cand' : '') + (shown || cand ? '' : ' hidden');
         E[k].setAttribute('class', cls);
+        if (EL[k]) EL[k].setAttribute('class', 'edge-label' + (shown || cand ? '' : ' hidden'));
       });
       cfg.nodes.forEach(function (n) {
         var st = (step.hn && step.hn[n.id]) || '';
         var g = NE[n.id];
         g.circle.setAttribute('class', 'node ' + st);
-        g.text.setAttribute('class', 'lbl' + (/start|goal|cur|c1|c2/.test(st) ? ' onaccent' : ''));
+        g.text.setAttribute('class', 'lbl' + (/start|goal|cur|c1|c2|col/.test(st) ? ' onaccent' : ''));
         g.text.textContent = (step.label && step.label[n.id] != null) ? step.label[n.id] : n.label;
         g.sub.textContent = (step.tag && step.tag[n.id] != null) ? step.tag[n.id] : (n.sub || '');
       });
@@ -194,6 +207,35 @@
     box.appendChild(ul);
   }
 
+
+  /* ---------- stack kind: coloured cubes stacked as a 4 by 1 column ---------- */
+  var COLOURS = { R: '#9a4a2e', B: '#2f4f6f', G: '#4f6238', Y: '#c9a227' };
+  function mountStack(stage, cfg) {
+    var wrap = node('div', { class: 'stack-wrap' }, stage);
+    var table = node('table', { class: 'stack-table', role: 'table', 'aria-label': cfg.label }, wrap);
+    var head = node('tr', {}, table);
+    ['Cube', 'Front', 'Back', 'Left', 'Right'].forEach(function (h) { node('th', { scope: 'col' }, head, h); });
+    var rowEls = cfg.cubes.map(function (c, k) {
+      var tr = node('tr', { class: 'stack-row hidden' }, table);
+      node('th', { scope: 'row' }, tr, 'cube ' + (k + 1));
+      ['front', 'back', 'left', 'right'].forEach(function (side) {
+        var td = node('td', {}, tr);
+        var chip = node('span', { class: 'stack-cell' }, td, c[side]);
+        chip.style.background = COLOURS[c[side]];
+      });
+      return tr;
+    });
+    var check = node('tr', { class: 'stack-check hidden' }, table);
+    node('th', { scope: 'row' }, check, 'All four?');
+    ['front', 'back', 'left', 'right'].forEach(function (side) {
+      var td = node('td', {}, check);
+      td.textContent = cfg.sideOk ? 'yes' : '';
+    });
+    return function render(i) {
+      rowEls.forEach(function (tr, k) { tr.classList.toggle('hidden', k >= i); });
+      check.classList.toggle('hidden', i < cfg.cubes.length);
+    };
+  }
   /* ---------- controls and mounting ---------- */
   function mount(root) {
     var id = root.getAttribute('data-viz');
@@ -211,6 +253,7 @@
     if (cfg.kind === 'graph') renderer = mountGraph(stage, cfg);
     else if (cfg.kind === 'boat') renderer = mountBoat(stage, cfg);
     else if (cfg.kind === 'jugs') renderer = mountJugs(stage, cfg);
+    else if (cfg.kind === 'stack') renderer = mountStack(stage, cfg);
 
     var i = 0, n = steps.length;
     function go(k) {

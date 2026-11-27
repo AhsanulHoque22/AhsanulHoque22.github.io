@@ -31,11 +31,15 @@
     c13: { s: 1, label: 'Concept 1.3: directed graphs' },
     c14: { s: 1, label: 'Concept 1.4: breadth-first search' },
     c15: { s: 1, label: 'Concept 1.5: puzzles with graph pictures' },
-    ch0notes: { s: 1, label: 'Chapter 0: short notes' },
-    'ch0-01': { s: 1, label: 'Exercise 0.1' }, 'ch0-02': { s: 1, label: 'Exercise 0.2' },
-    'ch0-03': { s: 1, label: 'Exercise 0.3' }, 'ch0-04': { s: 1, label: 'Exercise 0.4' },
-    'ch0-05': { s: 1, label: 'Exercise 0.5' }, 'ch0-06': { s: 1, label: 'Exercise 0.6' },
-    'ch0-07': { s: 1, label: 'Exercise 0.7' },
+    'ch0notes': { s: 1, file: 'Chapter0_Exercises.html', label: 'Chapter 0: short notes' },
+    'ch0-01': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.1' }, 'ch0-02': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.2' },
+    'ch0-03': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.3' }, 'ch0-04': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.4' },
+    'ch0-05': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.5' }, 'ch0-06': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.6' },
+    'ch0-07': { s: 1, file: 'Chapter0_Exercises.html', label: 'Exercise 0.7' },
+    'th-iso': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: isomorphism' }, 'th-comp': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: components' },
+    'th-sub': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: subgraphs, deleting and contracting' }, 'th-del': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: deleting' }, 'th-con': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: contracting' },
+    'th-mat': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: adjacency and incidence matrices' }, 'th-bip': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: bipartite graphs' },
+    'th-named': { s: 1, file: 'Chapter1_Exercises.html', label: 'Theory: named families' },
     ex147: { s: 1, label: 'Exercise 1.47' }, ex148: { s: 1, label: 'Exercise 1.48' },
     ex149: { s: 1, label: 'Exercise 1.49' }, ex150: { s: 1, label: 'Exercise 1.50' },
     pp1: { s: 1, label: 'PP 1: wolf, goat and cabbage' }, pp2: { s: 1, label: 'PP 2: jealous husbands' },
@@ -58,18 +62,20 @@
   var body = document.body;
   var here = parseInt(body.getAttribute('data-section'), 10);
 
+  var currentFile = location.pathname.split('/').pop();
+
   function pageFor(key) {
     var item = REGISTRY[key];
     if (!item) return null;
-    var sec = SECTIONS[item.s - 1];
-    if (!sec || !sec.file) return null;
-    return { file: sec.file, s: item.s, label: item.label };
+    var file = item.file || (SECTIONS[item.s - 1] && SECTIONS[item.s - 1].file);
+    if (!file) return null;
+    return { file: file, s: item.s, label: item.label };
   }
 
   function hrefFor(key) {
     var p = pageFor(key);
     if (!p) return null;
-    return (p.s === here ? '' : p.file) + '#' + key;
+    return (p.file === currentFile ? '' : p.file) + '#' + key;
   }
 
   /* 1. resolve every data-goto link on the page */
@@ -89,7 +95,7 @@
     var key = viz.getAttribute('data-goto');
     var p = pageFor(key);
     if (!p) return;
-    if (p.s === here) return; // a figure already sits in its own item: no self-link
+    if (p.file === currentFile) return; // a figure already sits in its own item: no self-link
     var row = document.createElement('p');
     row.className = 'viz-goto';
     var a = document.createElement('a');
