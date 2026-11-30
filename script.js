@@ -714,18 +714,18 @@ navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => 
 
 /* BUILD ACTIVITY CHART: a small smoothed multi-series area chart drawn
    straight into the inline SVG, no charting library. Data is real GitHub
-   commit counts (Sep 6 - Sep 12, 2026) pulled once via `gh api` across
+   commit counts (Nov 23 - Nov 29, 2026) pulled once via `gh api` across
    the actively-developed repos, not a live-fetched dashboard. */
 (function () {
   const svg = document.getElementById('activity-chart');
   if (!svg) return;
 
   const SERIES = [
-    { hex: '#c9a227', data: [38, 33, 1, 1, 4, 2, 0] },   /* react-2026-datathon */
-    { hex: '#57c2a8', data: [0, 0, 0, 0, 0, 11, 0] },   /* Healthcare_WebApp */
-    { hex: '#c084e8', data: [1, 0, 0, 0, 0, 2, 3] },   /* SecondBrain */
-    { hex: '#7dd9f5', data: [0, 0, 0, 0, 0, 0, 5] },   /* AhsanulHoque22.github.io */
-    { hex: '#f59b4e', data: [0, 0, 0, 0, 0, 2, 0] },   /* AhsanulHoque22 */
+    { hex: '#c9a227', data: [0, 0, 0, 0, 3, 1, 0] },   /* AhsanulHoque22.github.io */
+    { hex: '#57c2a8', data: [0, 0, 0, 0, 0, 0, 0] },   /* react-2026-datathon */
+    { hex: '#c084e8', data: [0, 0, 0, 0, 0, 0, 0] },   /* Healthcare_WebApp */
+    { hex: '#7dd9f5', data: [0, 0, 0, 0, 0, 0, 0] },   /* SecondBrain */
+    { hex: '#f59b4e', data: [0, 0, 0, 0, 0, 0, 0] },   /* AhsanulHoque22 */
   ];
   const N = 7;
   const W = 320, PAD_X = 8, TOP = 8, BASE = 112, MAX = 30;
